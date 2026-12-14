@@ -269,3 +269,32 @@ def test_obtener_priorizador_depende_de_la_clave(monkeypatch):
     assert ia.obtener_priorizador() is None
     monkeypatch.setenv("JEV_API_KEY", "k")
     assert isinstance(ia.obtener_priorizador(), ia.PriorizadorJev)
+
+
+def test_la_prioridad_se_pide_despues_de_confirmar_las_alertas(cliente, auth, cuenta, db, monkeypatch):
+    estado = {}
+
+    class Espia:
+        def prioridad(self, resumen):
+            # cuando se llama a Jev la alerta ya está confirmada y no hay transacción abierta
+            estado["en_transaccion"] = db.in_transaction
+            estado["alertas"] = db.execute("SELECT COUNT(*) FROM alerta").fetchone()[0]
+            return 0.5
+
+    monkeypatch.setattr(ia, "obtener_priorizador", lambda: Espia())
+    historial(cliente, auth, cuenta)
+    gasto(cliente, auth, cuenta, 100, desc="raro")
+    assert estado == {"en_transaccion": False, "alertas": 1}
+
+
+def test_base_antigua_sin_columna_prioridad_se_migra(tmp_path):
+    import sqlite3
+    from app.db import conectar
+    ruta = str(tmp_path / "vieja.db")
+    viejo = sqlite3.connect(ruta)
+    viejo.executescript("CREATE TABLE alerta (id INTEGER PRIMARY KEY, usuario_id INTEGER, movimiento_id INTEGER, "
+                        "tipo TEXT, motivo TEXT, puntaje REAL, estado TEXT DEFAULT 'nueva');")
+    viejo.close()
+    con = conectar(ruta)
+    assert "prioridad" in {f["name"] for f in con.execute("PRAGMA table_info(alerta)").fetchall()}
+    con.close()

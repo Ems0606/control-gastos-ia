@@ -120,3 +120,9 @@ def test_redactor_ollama_con_transporte_simulado():
     assert r.reescribir("x") == "Texto reescrito."
     caido = resumen.RedactorOllama(cliente=httpx.Client(transport=httpx.MockTransport(lambda q: httpx.Response(500))))
     assert caido.reescribir("x") is None
+
+
+def test_sin_consejo_de_ahorro_si_ingresos_igual_a_gastos(cliente, auth, cuenta):
+    mov(cliente, auth, cuenta, 100, "2026-12-01", "Sueldo", "Sueldo", tipo="ingreso")
+    mov(cliente, auth, cuenta, 100, "2026-12-05", "Hogar", "Renta")
+    assert not any("Ahorraste" in c for c in obtener(cliente, auth)["consejos"])

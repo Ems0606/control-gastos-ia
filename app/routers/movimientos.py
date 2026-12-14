@@ -93,8 +93,9 @@ def _insertar(db, usuario_id, d: MovimientoNuevo, monto: int, descripcion: str, 
         (usuario_id, d.cuenta_id, categoria_id, fecha, monto, d.tipo, d.nota.strip(), descripcion,
          d.mi_parte_pct, int(d.reembolsable), origen, confianza, int(revision)),
     )
-    alertas.evaluar(db, usuario_id, cur.lastrowid, ia.obtener_priorizador())
+    tipos = alertas.evaluar(db, usuario_id, cur.lastrowid)
     db.commit()
+    alertas.priorizar(db, usuario_id, cur.lastrowid, tipos, ia.obtener_priorizador())
     return db.execute("SELECT * FROM movimiento WHERE id = ?", (cur.lastrowid,)).fetchone()
 
 
@@ -216,8 +217,9 @@ def editar(movimiento_id: int, d: MovimientoCambio, usuario=Depends(usuario_actu
         "categoria_id=?, origen_categoria=?, requiere_revision=? WHERE id=?",
         (monto, descripcion, nota, fecha, pct, int(reemb), categoria_id, origen, int(revision), movimiento_id),
     )
-    alertas.reevaluar(db, usuario["id"], movimiento_id, ia.obtener_priorizador())
+    tipos = alertas.reevaluar(db, usuario["id"], movimiento_id)
     db.commit()
+    alertas.priorizar(db, usuario["id"], movimiento_id, tipos, ia.obtener_priorizador())
     return mov.salida(db, db.execute("SELECT * FROM movimiento WHERE id = ?", (movimiento_id,)).fetchone())
 
 

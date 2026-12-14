@@ -97,8 +97,7 @@ def test_pregunta_fuera_de_alcance_se_rechaza(cliente, auth, datos, texto):
     assert r.status_code == 400 and "detalle" in r.json()  # AC15.3
 
 
-def test_categoria_inexistente_se_rechaza(cliente, auth, datos):
-    # el texto menciona un gasto pero la categoría "viajes" no existe: se consulta sin categoría
+def test_pregunta_sin_categoria_consulta_todo(cliente, auth, datos):
     d = preguntar(cliente, auth, "cuánto gasté este mes").json()
     assert d["filtro"]["categoria"] is None
 
@@ -190,3 +189,40 @@ def test_redaccion_de_las_respuestas():
     f = {"operacion": "conteo", "tipo": "gasto", "categoria": None, "desde": "2026-12-01", "hasta": "2026-12-31", "periodo_texto": None}
     assert "1 movimiento de gasto" in asistente.redactar(f, {"resultado": 1})
     assert "No encontré" in asistente.redactar({**f, "operacion": "lista"}, {"resultado": 0, "movimientos": []})
+
+
+# ---- correcciones de la revisión ----
+@pytest.mark.parametrize("texto,desde", [
+    ("¿cuánto gasté hoy?", "2026-12-15"),
+    ("¿cuánto gasté ayer?", "2026-12-14"),
+    ("cuánto gasté en el mes de noviembre", "2026-11-01"),
+    ("el total del mes de octubre", "2026-10-01"),
+])
+def test_puntuacion_y_mes_por_nombre(cliente, auth, datos, texto, desde):
+    assert preguntar(cliente, auth, texto).json()["filtro"]["desde"] == desde
+
+
+@pytest.mark.parametrize("filtro", [
+    {"operacion": ["suma"], "desde": "2026-01-01", "hasta": "2026-01-31"},
+    {"operacion": {"x": 1}, "desde": "2026-01-01", "hasta": "2026-01-31"},
+    {"operacion": "suma", "tipo": ["gasto"], "desde": "2026-01-01", "hasta": "2026-01-31"},
+])
+def test_valores_no_hashables_del_llm_se_rechazan_sin_error_500(db, filtro):
+    db.execute("INSERT INTO usuario (correo, hash_contrasena) VALUES ('a@b.com', 'x')")
+    with pytest.raises(asistente.PreguntaFueraDeAlcance):
+        asistente.validar_filtro(db, 1, filtro)
+
+
+def test_el_texto_del_llm_no_llega_a_la_respuesta(db):
+    db.execute("INSERT INTO usuario (correo, hash_contrasena) VALUES ('a@b.com', 'x')")
+    llm = InterpreteFalso({"operacion": "suma", "tipo": "gasto", "desde": "2026-12-01", "hasta": "2026-12-31",
+                           "periodo_texto": "Ahorraste 99999 USD"})
+    r = asistente.preguntar(db, 1, "háblame del clima", date(2026, 12, 15), interprete=llm)
+    assert r["interpretacion"] == "llm" and "99999" not in r["respuesta"] and "2026-12-01" in r["respuesta"]
+
+
+def test_categoria_inexistente_en_el_filtro_se_rechaza(db):
+    db.execute("INSERT INTO usuario (correo, hash_contrasena) VALUES ('a@b.com', 'x')")
+    llm = InterpreteFalso({"operacion": "suma", "categoria": "Viajes", "desde": "2026-12-01", "hasta": "2026-12-31"})
+    with pytest.raises(asistente.PreguntaFueraDeAlcance, match="Viajes"):
+        asistente.preguntar(db, 1, "háblame del clima", date(2026, 12, 15), interprete=llm)

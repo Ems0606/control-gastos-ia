@@ -53,7 +53,7 @@ def consejos(c: dict, moneda: str = "USD") -> list[str]:
         return ["Aún no hay movimientos este mes. Registra tus gastos para recibir consejos."]
     if i > 0 and g > i:
         lista.append(f"Gastaste {dinero(g - i)} {moneda} más de lo que ingresaste. Revisa los gastos que puedas posponer.")
-    elif i > 0:
+    elif i > g:
         ahorro = round((i - g) * 100 / i)
         lista.append(f"Ahorraste el {ahorro} % de tus ingresos ({dinero(i - g)} {moneda}). Buen ritmo: mantenlo.")
     if c["categorias"] and g > 0:

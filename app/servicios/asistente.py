@@ -45,6 +45,11 @@ def _periodo(q: str, hoy: date) -> tuple[date, date, str] | None:
     if "mes pasado" in q or "mes anterior" in q or "ultimo mes" in q:
         d1, d2 = rango_mes((hoy.replace(day=1) - timedelta(days=1)))
         return d1, d2, "el mes pasado"
+    for nombre, n in MESES.items():  # un mes por nombre gana a las frases genéricas ("en el mes de noviembre")
+        if re.search(rf"\b{nombre}\b", q):
+            anio = hoy.year if n <= hoy.month else hoy.year - 1
+            d1, d2 = rango_mes(date(anio, n, 1))
+            return d1, d2, f"{nombre} de {anio}"
     if "este mes" in q or "del mes" in q or "en el mes" in q:
         d1, d2 = rango_mes(hoy)
         return d1, d2, "este mes"
@@ -54,18 +59,13 @@ def _periodo(q: str, hoy: date) -> tuple[date, date, str] | None:
     if "esta semana" in q or "de la semana" in q:
         d1, d2 = rango_semana(hoy)
         return d1, d2, "esta semana"
-    if "hoy" in q.split():
+    if re.search(r"\bhoy\b", q):
         return hoy, hoy, "hoy"
-    if "ayer" in q.split():
+    if re.search(r"\bayer\b", q):
         a = hoy - timedelta(days=1)
         return a, a, "ayer"
     if "este ano" in q or "del ano" in q:
         return date(hoy.year, 1, 1), date(hoy.year, 12, 31), "este año"
-    for nombre, n in MESES.items():
-        if re.search(rf"\b{nombre}\b", q):
-            anio = hoy.year if n <= hoy.month else hoy.year - 1
-            d1, d2 = rango_mes(date(anio, n, 1))
-            return d1, d2, f"{nombre} de {anio}"
     return None
 
 
@@ -134,10 +134,11 @@ def obtener_interprete() -> Interprete | None:
 # ------------------------------------------------------------------ validación y ejecución
 def validar_filtro(db, usuario_id: int, filtro) -> dict:
     """RN-100: un filtro inválido se rechaza; la categoría debe existir; las fechas deben ser reales."""
-    if not isinstance(filtro, dict) or filtro.get("operacion") not in OPERACIONES:
+    if not isinstance(filtro, dict) or not isinstance(filtro.get("operacion"), str) \
+            or filtro["operacion"] not in OPERACIONES:
         raise PreguntaFueraDeAlcance("No pude convertir esa pregunta en una consulta sobre tus movimientos.")
     tipo = filtro.get("tipo", "gasto")
-    if tipo not in TIPOS:
+    if not isinstance(tipo, str) or tipo not in TIPOS:
         raise PreguntaFueraDeAlcance("Solo puedo consultar gastos o ingresos.")
     categoria = filtro.get("categoria")
     if categoria is not None:
@@ -156,7 +157,7 @@ def validar_filtro(db, usuario_id: int, filtro) -> dict:
         raise PreguntaFueraDeAlcance("La fecha inicial es posterior a la final.")
     return {"operacion": filtro["operacion"], "tipo": tipo, "categoria": categoria,
             "desde": desde.isoformat(), "hasta": hasta.isoformat(),
-            "periodo_texto": filtro.get("periodo_texto") if isinstance(filtro.get("periodo_texto"), str) else None}
+            "periodo_texto": None}
 
 
 def ejecutar(db, usuario_id: int, f: dict) -> dict:
@@ -214,6 +215,8 @@ def preguntar(db, usuario_id: int, pregunta: str, hoy: date, moneda: str = "USD"
     if crudo is None and interprete is not None:
         crudo, origen = interprete.interpretar(pregunta, nombres, hoy), "llm"
     f = validar_filtro(db, usuario_id, crudo)
+    if origen == "reglas":
+        f["periodo_texto"] = crudo.get("periodo_texto")  # solo el texto que generó el código, nunca el del modelo
     r = ejecutar(db, usuario_id, f)
     return {"filtro": {k: v for k, v in f.items() if k != "periodo_texto"}, "interpretacion": origen,
             **r, "respuesta": redactar(f, r, moneda)}

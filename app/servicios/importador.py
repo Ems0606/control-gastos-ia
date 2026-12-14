@@ -123,6 +123,7 @@ def importar(db, usuario_id: int, contenido: bytes, clasificador=None, priorizad
     creadas: set = set()
     ia_limitada = _ConTope(clasificador, MAX_LLAMADAS_IA)
     prioridad_limitada = _ConTopePrioridad(priorizador, MAX_LLAMADAS_IA)
+    pendientes_prioridad: list = []
     i = 0
     while i < len(filas):
         linea, f = filas[i]
@@ -202,8 +203,12 @@ def importar(db, usuario_id: int, contenido: bytes, clasificador=None, priorizad
             "origen_categoria, confianza, requiere_revision) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
             (usuario_id, cuenta_id, categoria_id, fecha, monto, tipo, f["note"], descripcion, h, origen, confianza,
              int(revision))).lastrowid
-        alertas.evaluar(db, usuario_id, nuevo_id, prioridad_limitada)
+        con_alerta = alertas.evaluar(db, usuario_id, nuevo_id)
+        if con_alerta:
+            pendientes_prioridad.append((nuevo_id, con_alerta))
         resumen["importados"] += 1
     db.commit()
+    for mid, tipos in pendientes_prioridad:  # tras confirmar, sin la base bloqueada
+        alertas.priorizar(db, usuario_id, mid, tipos, prioridad_limitada)
     resumen["cuentas_creadas"] = sorted(creadas)
     return resumen
