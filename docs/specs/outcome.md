@@ -67,3 +67,7 @@ Demostrar que un flujo de agentes de IA con roles (Planificador, Implementador, 
 - Despliegue a producción (la entrega es un artefacto de CI).
 - Lectura de recibos con fotos (OCR) y conversión entre monedas.
 - Datos reales en el repositorio: todo el material versionado es sintético.
+
+---
+
+Versión 1.0 aprobada: fecha 2026-12-13; aprobador(es) Emily Cordoba
