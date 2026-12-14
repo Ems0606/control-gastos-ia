@@ -84,3 +84,8 @@ def test_no_se_edita_la_cuenta_de_otro_usuario(cliente, auth):
     otro = crear_usuario(cliente, "beto@ejemplo.com")
     r = cliente.patch(f"/cuentas/{c['id']}", json={"nombre": "Robada"}, headers=otro)
     assert r.status_code == 404
+
+
+def test_saldo_inicial_booleano_se_rechaza(cliente, auth):
+    r = cliente.post("/cuentas", json={"nombre": "X", "tipo": "efectivo", "saldo_inicial": True}, headers=auth)
+    assert r.status_code == 422
