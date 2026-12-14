@@ -13,8 +13,8 @@ BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8000").rstrip("/
 CORREO, CLAVE = "demo@ejemplo.com", "demo-clave-1"
 
 
-def main():
-    c = httpx.Client(base_url=BASE, timeout=30)
+def main(c=None):
+    c = c or httpx.Client(base_url=BASE, timeout=30)
     c.post("/auth/registro", json={"correo": CORREO, "contrasena": CLAVE})
     token = c.post("/auth/login", json={"correo": CORREO, "contrasena": CLAVE}).json()["token"]
     c.headers["Authorization"] = "Bearer " + token
