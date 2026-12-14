@@ -144,3 +144,47 @@ def test_la_importacion_tambien_genera_alertas(cliente, auth):
     filas += "12/05/2026\tDebito\tComida\t\tx\t90.00\tExpenses\tcargo raro\n"
     cliente.post("/importar", files={"archivo": ("g.tsv", io.BytesIO((enc + filas).encode()))}, headers=auth)
     assert [a["tipo"] for a in alertas(cliente, auth)] == ["inusual"]
+
+
+# ---- correcciones de la revisión ----
+def test_el_historial_se_define_por_fecha_no_por_orden_de_carga(cliente, auth, cuenta):
+    # se cargan primero los gastos recientes y al final los antiguos (como un archivo en orden inverso)
+    raro = gasto(cliente, auth, cuenta, 100, fecha="2026-12-10", desc="raro reciente")
+    for i in range(6):
+        gasto(cliente, auth, cuenta, 10 + (i % 3), fecha=f"2026-11-{i + 1:02d}", desc=f"antiguo {i}")
+    assert [(a["movimiento_id"]) for a in alertas(cliente, auth)] == []  # el raro ya se evaluó sin historial
+    cliente.patch(f"/movimientos/{raro['id']}", json={"nota": "revisar"}, headers=auth)  # reevalúa con el historial completo
+    assert [a["movimiento_id"] for a in alertas(cliente, auth)] == [raro["id"]]
+
+
+def test_editar_el_monto_reevalua_las_alertas(cliente, auth, cuenta):
+    historial(cliente, auth, cuenta)
+    g = gasto(cliente, auth, cuenta, 100, desc="mal digitado")
+    assert len(alertas(cliente, auth)) == 1
+    cliente.patch(f"/movimientos/{g['id']}", json={"monto": 10}, headers=auth)
+    assert alertas(cliente, auth) == []
+    cliente.patch(f"/movimientos/{g['id']}", json={"monto": 200}, headers=auth)
+    assert len(alertas(cliente, auth)) == 1
+
+
+def test_una_alerta_ya_vista_se_conserva_al_editar(cliente, auth, cuenta):
+    historial(cliente, auth, cuenta)
+    g = gasto(cliente, auth, cuenta, 100, desc="raro")
+    a = alertas(cliente, auth)[0]
+    cliente.patch(f"/alertas/{a['id']}", json={"estado": "descartada"}, headers=auth)
+    cliente.patch(f"/movimientos/{g['id']}", json={"nota": "ok"}, headers=auth)
+    assert [x["estado"] for x in alertas(cliente, auth)] == ["descartada"]
+
+
+def test_historial_constante_deja_el_puntaje_vacio(cliente, auth, cuenta):
+    for i in range(5):
+        gasto(cliente, auth, cuenta, 10, fecha=f"2026-11-{i + 1:02d}", desc=f"igual {i}")
+    gasto(cliente, auth, cuenta, 20, desc="más")
+    assert alertas(cliente, auth)[0]["puntaje"] is None
+
+
+def test_la_lista_de_alertas_respeta_el_limite(cliente, auth, cuenta):
+    for i in range(3):
+        gasto(cliente, auth, cuenta, 25, desc="Suscripción X", fecha=f"2026-12-0{i + 1}")
+        gasto(cliente, auth, cuenta, 25, desc="Suscripción X", fecha=f"2026-12-0{i + 1}")
+    assert len(alertas(cliente, auth)) == 3 and len(alertas(cliente, auth, limite=2)) == 2

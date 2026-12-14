@@ -216,6 +216,7 @@ def editar(movimiento_id: int, d: MovimientoCambio, usuario=Depends(usuario_actu
         "categoria_id=?, origen_categoria=?, requiere_revision=? WHERE id=?",
         (monto, descripcion, nota, fecha, pct, int(reemb), categoria_id, origen, int(revision), movimiento_id),
     )
+    alertas.reevaluar(db, usuario["id"], movimiento_id)
     db.commit()
     return mov.salida(db, db.execute("SELECT * FROM movimiento WHERE id = ?", (movimiento_id,)).fetchone())
 

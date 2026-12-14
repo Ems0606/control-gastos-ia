@@ -19,6 +19,7 @@ def gasto(cliente, auth, cuenta, monto, fecha, cat="Comida", sub=None, desc=None
 
 
 def presupuesto(cliente, auth, cat, limite, mes="2026-12"):
+    cliente.post("/categorias", json={"nombre": cat}, headers=auth)
     r = cliente.put("/presupuestos", json={"categoria": cat, "mes": mes, "limite": limite}, headers=auth)
     assert r.status_code == 200, r.text
 
@@ -165,3 +166,9 @@ def test_el_panel_solo_cuenta_lo_del_usuario(cliente, auth, cuenta):
     otro = crear_usuario(cliente, "beto@ejemplo.com")
     r = cliente.get("/panel/resumen", params={"periodo": "mes", "fecha": "2026-12-15"}, headers=otro).json()
     assert r["gastos_propios"] == 0 and r["por_categoria"] == []
+
+
+def test_el_presupuesto_no_crea_categorias_por_un_error_de_tipeo(cliente, auth):
+    r = cliente.put("/presupuestos", json={"categoria": "Comdia", "mes": "2026-12", "limite": 10}, headers=auth)
+    assert r.status_code == 400
+    assert cliente.get("/categorias", headers=auth).json() == []

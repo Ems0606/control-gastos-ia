@@ -34,6 +34,8 @@ La herramienta MCP de requisitos (solo lectura) entrega al Planificador el requi
 | 2026-12-13 | Implementador | HU03 | Rechazo de montos booleanos | Una prueba propia detectó que `true` se aceptaba como monto (coerción de pydantic) | **Corregido** | Fallo del código del propio agente, detectado por una prueba antes de la revisión |
 | 2026-12-13 | Implementador | HU07, HU08, HU09, HU19 (categoría) | Importación segura, categorización con reglas e IA y cliente Jev | 116 pruebas | Aceptado tras revisión | PR #26 |
 | 2026-12-13 | Revisor | HU07, HU08, HU09 | Revisar el diff del PR #26 | 8 hallazgos: 4 importantes (endpoint async que bloquea el servidor, tope de llamadas a la IA que no cuenta los fallos, importación de transferencias a la misma cuenta, ingresos categorizados como gastos) y 4 menores | 8 corregidos | El Revisor detectó que la defensa contra caídas de Jev no limitaba el costo en tiempo |
+| 2026-12-14 | Implementador | HU12, HU13, HU14 | Presupuestos, panel semanal y mensual, alertas de anomalías | 158 pruebas | Aceptado tras revisión | PR #27. Una prueba propia tenía el valor esperado mal (media 11.00, no 10.00); se corrigió la prueba, no el código |
+| 2026-12-14 | Revisor | HU12, HU13, HU14 | Revisar el diff del PR #27 | 6 hallazgos: 1 importante (el historial de alertas se ordenaba por id, no por fecha, y fallaba con archivos en orden inverso) y 5 menores | 6 corregidos | |
 
 ## Tiempo estimado: con IA frente a sin IA
 

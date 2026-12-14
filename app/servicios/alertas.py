@@ -14,7 +14,8 @@ def _inusual(db, usuario_id: int, m) -> tuple[str, float] | None:
         return None
     previos = db.execute(
         "SELECT monto, mi_parte_pct FROM movimiento WHERE usuario_id = ? AND categoria_id = ? AND tipo = 'gasto' "
-        "AND eliminado = 0 AND id < ?", (usuario_id, m["categoria_id"], m["id"])).fetchall()
+        "AND eliminado = 0 AND (fecha < ? OR (fecha = ? AND id < ?))",
+        (usuario_id, m["categoria_id"], m["fecha"], m["fecha"], m["id"])).fetchall()
     if len(previos) < MIN_HISTORIAL:
         return None
     valores = [propio(p["monto"], p["mi_parte_pct"]) for p in previos]
@@ -23,10 +24,10 @@ def _inusual(db, usuario_id: int, m) -> tuple[str, float] | None:
     actual = propio(m["monto"], m["mi_parte_pct"])
     umbral = media + DESVIACIONES * sigma
     if actual > umbral and actual > media:
-        puntaje = (actual - media) / sigma if sigma else float("inf")
+        puntaje = (actual - media) / sigma if sigma else None  # sin variación previa no hay puntaje
         motivo = (f"Gasto de {actual / 100:.2f} en una categoría donde lo habitual es {media / 100:.2f} "
                   f"(límite esperado {umbral / 100:.2f}, según {len(valores)} gastos previos).")
-        return motivo, (round(puntaje, 2) if sigma else 999.0)
+        return motivo, (round(puntaje, 2) if puntaje is not None else None)
     return None
 
 
@@ -40,6 +41,13 @@ def _duplicado(db, usuario_id: int, m) -> tuple[str, None] | None:
         if normalizar(o["descripcion"]) == normalizar(m["descripcion"]):
             return (f"Mismo monto, cuenta, descripción y fecha que el movimiento #{o['id']}; podría ser un cobro duplicado.", None)
     return None
+
+
+def reevaluar(db, usuario_id: int, movimiento_id: int) -> list[str]:
+    """Tras editar un movimiento: quita sus alertas todavía 'nueva' y vuelve a evaluar."""
+    db.execute("DELETE FROM alerta WHERE usuario_id = ? AND movimiento_id = ? AND estado = 'nueva'",
+               (usuario_id, movimiento_id))
+    return evaluar(db, usuario_id, movimiento_id)
 
 
 def evaluar(db, usuario_id: int, movimiento_id: int) -> list[str]:

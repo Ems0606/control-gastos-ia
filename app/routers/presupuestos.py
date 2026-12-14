@@ -5,7 +5,6 @@ from pydantic import BaseModel
 from app.deps import get_db, usuario_actual
 from app.dinero import Monto, MontoInvalido, a_centavos
 from app.servicios import panel
-from app.servicios.movimientos import obtener_o_crear_categoria
 from app.servicios.periodos import rango_de_mes, validar_mes
 
 router = APIRouter(tags=["presupuestos"])
@@ -24,7 +23,12 @@ def fijar(p: PresupuestoNuevo, usuario=Depends(usuario_actual), db=Depends(get_d
         limite = a_centavos(p.limite)
     except MontoInvalido as e:
         raise HTTPException(400, str(e)) from None
-    cid = obtener_o_crear_categoria(db, usuario["id"], p.categoria)
+    fila = db.execute(
+        "SELECT id FROM categoria WHERE usuario_id = ? AND nombre = ? ORDER BY padre_id IS NOT NULL, id LIMIT 1",
+        (usuario["id"], p.categoria.strip())).fetchone()
+    if fila is None:
+        raise HTTPException(400, "Esa categoría no existe; créala primero")
+    cid = fila["id"]
     db.execute(
         "INSERT INTO presupuesto (usuario_id, categoria_id, mes, limite) VALUES (?,?,?,?) "
         "ON CONFLICT(usuario_id, categoria_id, mes) DO UPDATE SET limite = excluded.limite",
