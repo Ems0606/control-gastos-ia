@@ -1,0 +1,43 @@
+# AI Development Log
+
+Registro de cómo se usó IA para desarrollar este proyecto, qué propuso, qué se aceptó, qué se corrigió y qué se rechazó. La persona responsable del proyecto es Emily Cordoba, que actúa como directora: define el alcance, aprueba cada etapa y decide el merge.
+
+## Roles de los agentes
+
+| Rol | Qué hace | Herramienta real | Qué no puede hacer |
+| --- | --- | --- | --- |
+| Planificador | Convierte requisitos en especificaciones, historias, criterios y tareas | Claude Code (modelo Claude Sonnet 5.5) | Aprobar su propio plan |
+| Implementador | Escribe código y pruebas por historia, en una rama | Claude Code | Integrar a `main` sin PR y sin CI en verde |
+| Revisor | Revisa cada diff y el resultado real de las pruebas | Claude Code (sesión de revisión separada) y revisión humana | Declarar "todo bien" sin evidencia |
+| Documentador | Sugiere README y documentación a partir del código aprobado | Claude Code y Ollama (qwen2.5) | Escribir sin que se revise |
+| Servicios de IA de la app | Categorizar, priorizar alertas, redactar | Jev (TypeSafe AI) y Ollama local | Ejecutar SQL o escribir en la base de datos |
+
+La herramienta MCP de requisitos (solo lectura) entrega al Planificador el requisito autorizado.
+
+## Convención de commits
+
+- `[agente:planificador]`, `[agente:implementador]`, `[agente:revisor]`, `[agente:documentador]`: el trabajo lo produjo un agente de IA y la persona lo revisó.
+- Sin etiqueta: decisión o cambio de la persona responsable.
+
+## Bitácora de intervenciones
+
+| Fecha | Rol | Historia | Qué se pidió | Qué respondió la IA | Decisión | Nota |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-13 | Planificador | Idea | Mejorar la idea inicial del proyecto | Propuso categorización híbrida (reglas, luego IA validada), alertas por reglas y consultas con filtros validados | Aceptado con cambios | La persona añadió Jev, uso personal, cuentas, tarjetas, compartidos y reembolsos |
+| 2026-12-13 | Planificador | Alcance | Definir núcleo y opcionales | Clasificó el asistente y el resumen como opcionales | **Corregido** | Ya estaban comprometidos en el documento enviado al profesor; pasaron a núcleo |
+| 2026-12-13 | Planificador | Plan | Calendario hasta el 16 de diciembre | Plan de 3 días con núcleo primero | Aceptado | |
+| 2026-12-13 | Planificador | Specs | Escribir outcome, architecture, business-rules, api, data-model, acceptance-criteria | Specs v1.0 | Pendiente de aprobación humana | |
+
+## Tiempo estimado: con IA frente a sin IA
+
+| Bloque | Con IA (real) | Sin IA (estimado) | Nota |
+| --- | --- | --- | --- |
+| Especificaciones | | | Se completa al final |
+| Backend | | | |
+| Frontend | | | |
+| Pruebas y CI | | | |
+| Documentación | | | |
+
+## Intervenciones humanas (resumen)
+
+Se completa al terminar: respuestas de la IA corregidas o rechazadas / total de intervenciones.
