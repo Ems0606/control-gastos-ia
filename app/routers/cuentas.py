@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from app.deps import get_db, usuario_actual
-from app.dinero import MontoInvalido, a_centavos
+from app.dinero import Monto, MontoInvalido, a_centavos
 from app.servicios.saldos import saldo_cuenta
 
 router = APIRouter(tags=["cuentas"])
@@ -16,12 +16,12 @@ TIPOS = {"efectivo", "debito", "ahorro", "credito"}
 class CuentaNueva(BaseModel):
     nombre: str
     tipo: str
-    saldo_inicial: float | str = 0
+    saldo_inicial: Monto = 0
 
 
 class CuentaCambio(BaseModel):
     nombre: str | None = None
-    saldo_inicial: float | str | None = None
+    saldo_inicial: Monto | None = None
 
 
 def _salida(db, usuario_id, fila):
