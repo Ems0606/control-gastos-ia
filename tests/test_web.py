@@ -91,3 +91,9 @@ def test_el_formulario_de_edicion_solo_envia_la_categoria_si_cambio():
 def test_cada_pantalla_tiene_su_propio_mes():
     js = (WEB / "app.js").read_text(encoding="utf-8")
     assert 'mesActual("movs")' in js and 'mesActual("pres")' in js and 'mesActual("resumen")' in js and "estado.mes " not in js
+
+
+def test_la_moneda_del_usuario_se_usa_en_toda_la_interfaz():  # AC17.2
+    js = (WEB / "app.js").read_text(encoding="utf-8")
+    assert "currency: estado.moneda" in js and "estado.moneda = yo.moneda" in js
+    assert "subAjustes" in js and 'data-form="moneda"' in js

@@ -129,7 +129,7 @@ def test_se_requiere_sesion(cliente):
     {"operacion": "suma", "categoria": 5, "desde": "2026-01-01", "hasta": "2026-01-31"},
     {"operacion": "suma", "categoria": "x'; DROP TABLE movimiento;--", "desde": "2026-01-01", "hasta": "2026-01-31"},
 ])
-def test_un_filtro_invalido_no_se_ejecuta(db, filtro):
+def test_un_filtro_invalido_no_se_ejecuta(db, filtro):  # AC15.4
     db.execute("INSERT INTO usuario (correo, hash_contrasena) VALUES ('a@b.com', 'x')")
     with pytest.raises(asistente.PreguntaFueraDeAlcance):
         asistente.validar_filtro(db, 1, filtro)

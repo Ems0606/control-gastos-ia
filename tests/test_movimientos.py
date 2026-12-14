@@ -131,6 +131,7 @@ def test_el_usuario_solo_busca_lo_suyo(cliente, auth, cuenta):
     assert cliente.delete(f"/movimientos/{m['id']}", headers=otro).status_code == 404
 
 
+# AC09.4
 def test_corregir_categoria_se_recuerda_para_ese_comercio(cliente, auth, cuenta):
     m = gasto(cliente, auth, cuenta, desc="Duran Coffee").json()
     assert m["categoria"] == "Otros" and m["requiere_revision"]

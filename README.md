@@ -2,33 +2,88 @@
 
 Aplicación web de control de gastos personales con IA, desarrollada con agentes de IA en todo el ciclo de desarrollo y con revisión humana. Proyecto final de Tópicos Especiales II (UTP, 1GS-241).
 
-> Estado: en desarrollo. Las especificaciones están en `docs/specs/`.
+**Pregunta guía:** ¿cómo usar IA para acelerar el ciclo completo de desarrollo de software sin sacrificar calidad?
+**Respuesta del proyecto:** la IA propone, las pruebas verifican y la persona aprueba. La IA decide solo donde conviene (entender una frase, clasificar un caso dudoso, ordenar alertas) y siempre con su salida validada; los números, las alertas y las consultas a la base de datos los calcula el código.
+
+| | |
+| --- | --- |
+| Pruebas | 283 automatizadas, cobertura 97 %, 66 de 66 criterios de aceptación con prueba ([trazabilidad](docs/trazabilidad.md)) |
+| Historias | 19 de usuario y 3 del proceso, todas cerradas con su PR ([issues](https://github.com/Ems0606/control-gastos-ia/issues?q=is%3Aissue)) |
+| Proceso | 7 Pull Requests con CI; los 6 de código pasaron por la revisión del rol Revisor antes del merge, y el de especificaciones lo aprobó la persona |
+| IA en la app | Jev (decisiones tipadas con probabilidad) y Ollama local (filtros y redacción) |
+| MCP | Servidor de requisitos de solo lectura (`herramientas/mcp_requisitos.py`) que el Planificador usa para verificar historias y reglas |
 
 ## Qué hace
 
-Registro rápido de gastos (formulario, frase o archivo), cuentas y tarjetas, gastos compartidos y reembolsos, presupuestos, panel semanal y mensual, alertas de anomalías, asistente de consulta y resumen con consejos. Funciona como app web instalable en el celular.
+- **Registro rápido:** formulario, una frase como `almuerzo 8.50` o importar un archivo (sin duplicados).
+- **Cuentas y tarjetas:** efectivo, débito, ahorro y tarjeta de crédito; transferencias y pago de tarjeta que no cuentan como gasto.
+- **Categorización con IA:** reglas primero, Jev para lo que no reconoce, confianza visible y corrección manual que se recuerda.
+- **Compartidos y reembolsos:** un gasto compartido solo cuenta tu parte en el presupuesto; los reembolsos pendientes aparecen como «por cobrar».
+- **Presupuestos y panel:** vista semanal y mensual, gasto por categoría, evolución, ingresos contra gastos y ritmo del mes.
+- **Alertas:** gasto inusual y cobro duplicado, con su motivo; Jev solo las ordena por prioridad.
+- **Asistente:** «¿cuánto gasté en transporte el mes pasado?» → filtro validado → consulta segura → respuesta con la cifra calculada.
+- **Resumen con consejos** del mes.
+- **App para el celular:** PWA instalable.
+
+![Inicio](docs/capturas/app_inicio.jpg) ![Panel](docs/capturas/app_panel.jpg) ![Asistente](docs/capturas/app_asistente.jpg)
+
+## Cómo ejecutarla
+
+Requisitos: Python 3.12 o superior.
+
+```
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m uvicorn app.main:app --port 8000
+```
+
+Abre http://127.0.0.1:8000. Para ver datos de ejemplo (sintéticos), con el servidor en marcha:
+
+```
+.venv\Scripts\python scripts\datos_demo.py http://127.0.0.1:8000
+```
+
+Entra con `demo@ejemplo.com` y la contraseña `demo-clave-1`. La guía para usarla a diario y desde el celular está en [docs/uso-personal.md](docs/uso-personal.md).
+
+### Variables de entorno (opcionales)
+
+| Variable | Para qué |
+| --- | --- |
+| `JEV_API_KEY` | Activa Jev (categoría con probabilidad y prioridad de alertas). Sin ella la app sigue con reglas. |
+| `GASTOS_DB` | Ruta de la base SQLite (por defecto `data/privado/gastos.db`, fuera de Git). |
+| `OLLAMA_URL`, `OLLAMA_MODELO` | Modelo local para el asistente y el resumen (por defecto `qwen2.5:3b`). |
+| `ASISTENTE_LLM=0` | Desactiva el modelo local; el asistente usa solo reglas. |
+
+Las claves nunca se guardan en el repositorio. Todos los datos versionados son sintéticos.
+
+## Pruebas
+
+```
+python -m pytest -q --cov=app
+python scripts/trazabilidad.py
+```
+
+CI (GitHub Actions) corre las pruebas en cada Pull Request; tras el merge a `main` genera el artefacto `paquete-control-gastos` (empaquetar no es desplegar).
+
+## Estructura
+
+```
+app/            backend FastAPI (routers/ y servicios/)
+web/            app web instalable (HTML, CSS y JavaScript sin dependencias)
+tests/          pruebas automatizadas
+docs/specs/     outcome, architecture, business-rules, api, data-model, acceptance-criteria
+docs/           AI Development Log, trazabilidad, uso personal, guion de la presentación
+herramientas/   servidor MCP de requisitos (solo lectura)
+scripts/        datos de demostración, trazabilidad y verificación de requisitos por MCP
+.github/        flujo de CI
+```
 
 ## Documentación
 
-- `docs/specs/outcome.md`: problema, resultado e indicadores
-- `docs/specs/architecture.md`: arquitectura de alto nivel
-- `docs/specs/business-rules.md`: reglas de negocio
-- `docs/specs/api.md`: API
-- `docs/specs/data-model.md`: modelo de datos
-- `docs/specs/acceptance-criteria.md`: historias y criterios de aceptación
-- `docs/ai-development-log.md`: AI Development Log
+- [Outcome](docs/specs/outcome.md) · [Arquitectura (original y final)](docs/specs/architecture.md) · [Reglas de negocio](docs/specs/business-rules.md)
+- [API](docs/specs/api.md) · [Modelo de datos](docs/specs/data-model.md) · [Historias y criterios](docs/specs/acceptance-criteria.md)
+- [AI Development Log](docs/ai-development-log.md) · [Trazabilidad](docs/trazabilidad.md)
 
-## Requisitos
+## Cómo se desarrolló (resumen)
 
-Python 3.12 o superior.
-
-## Ejecutar pruebas
-
-```
-python -m pip install -r requirements.txt
-python -m pytest -q
-```
-
-## Datos y claves
-
-Todos los datos del repositorio son sintéticos. Las claves (por ejemplo `JEV_API_KEY`) se leen de variables de entorno y no se guardan en Git.
+Cuatro roles de agentes con traspasos por archivos y aprobación humana: **Planificador** (specs e historias), **Implementador** (código y pruebas por historia, en una rama), **Revisor** (revisa cada diff antes del merge) y **Documentador** (README y documentos). Las especificaciones se aprobaron antes de escribir código. Cada commit de trabajo de un agente lleva el prefijo `[agente:rol]`; los commits sin etiqueta son decisiones o aprobaciones de la persona responsable. El detalle de lo que la IA propuso, lo que se aceptó, lo que se corrigió y lo que el Revisor encontró está en el [AI Development Log](docs/ai-development-log.md).

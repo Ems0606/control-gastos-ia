@@ -1,6 +1,6 @@
 # Spec: Arquitectura de alto nivel
 
-Versión 1.0 (original). La versión final se actualiza al terminar y se compara con esta.
+Versión 1.0 (original, abajo) y versión final (al final del documento) con la comparación de lo que cambió.
 
 ```mermaid
 flowchart LR
@@ -73,3 +73,72 @@ flowchart LR
 | Ollama (`qwen2.5`) | Filtro del asistente y redacción de resúmenes | Ninguna (local) |
 | GitHub Actions | Pruebas en cada PR, artefacto tras el merge | `GITHUB_TOKEN` solo lectura |
 | MCP (herramienta de requisitos) | Entrega el requisito autorizado al Planificador | Ninguna |
+
+
+---
+
+# Arquitectura final (al terminar el desarrollo)
+
+```mermaid
+flowchart LR
+    subgraph Cliente[Celular o navegador]
+      W[App web PWA<br/>HTML + JS sin dependencias<br/>servicio sin conexión solo de la carcasa]
+    end
+    subgraph Backend[Backend FastAPI - cabeceras de seguridad y CSP]
+      A[Auth: hash con sal<br/>y sesiones]
+      C1[Cuentas, movimientos<br/>transferencias, compartidos<br/>reembolsos]
+      I[Importador seguro<br/>huella contra duplicados<br/>tope de llamadas a la IA]
+      CAT[Categorizador<br/>reglas del usuario, generales, IA]
+      PN[Presupuestos y panel<br/>semana y mes - gasto propio]
+      AL[Alertas por reglas<br/>inusual y duplicado]
+      AS[Asistente: reglas primero<br/>filtro validado, consulta segura]
+      RS[Resumen y consejos<br/>cifras calculadas]
+    end
+    DB[(SQLite<br/>una conexión por petición)]
+    subgraph IA[Servicios de IA - salida siempre validada, fallo = seguir con reglas]
+      J[Jev<br/>choice: categoría con probabilidad<br/>noul: prioridad de alertas]
+      O[Ollama local<br/>filtro del asistente si las reglas no alcanzan<br/>reescritura del resumen]
+    end
+    W -->|JSON + token| A
+    W --> C1
+    W --> I
+    W --> PN
+    W --> AS
+    W --> RS
+    C1 --> CAT
+    I --> CAT
+    CAT -. solo si nada coincide .-> J
+    C1 --> DB
+    I --> DB
+    PN --> DB
+    AL --> DB
+    AS --> DB
+    RS --> DB
+    C1 --> AL
+    I --> AL
+    AL -. después del commit .-> J
+    AS -. si las reglas no entienden .-> O
+    RS -. opcional, se descarta si cambia una cifra .-> O
+    subgraph Proceso[Proceso de desarrollo con agentes]
+      PL[Planificador] --> IM[Implementador] --> RV[Revisor] --> DC[Documentador]
+      MCP[(Servidor MCP<br/>requisitos solo lectura)] --> PL
+      H{{Aprobación humana}}
+    end
+    RV --> H
+    H --> GH[GitHub: ramas, issues, PR<br/>Actions: pruebas y artefacto]
+```
+
+## Qué cambió frente a la arquitectura original
+
+| Tema | Original | Final | Por qué |
+| --- | --- | --- | --- |
+| Asistente | El LLM convierte la pregunta en filtro | Reglas primero; el LLM local solo si las reglas no entienden | Respuesta inmediata en un equipo sin GPU; el filtro se valida igual |
+| Alertas | Reglas y Jev ordena; el LLM redacta la explicación | El motivo lo redacta el código; Jev solo ordena | Una explicación determinista nunca inventa cifras (RN-92) |
+| Jev | Categoría y prioridad | Igual, pero la prioridad se pide **después** del commit | La revisión encontró que se llamaba a la red con la base bloqueada |
+| Resumen | El LLM redacta | Cifras y consejos por reglas; el LLM puede reescribir y se descarta si cambia una cifra | RN-102 |
+| Importación | Archivo con detección de duplicados | Además, pares de transferencia, tope de llamadas a la IA y texto tratado como dato | Revisión y HU08 |
+| MCP | Entrega el requisito al Planificador | Servidor de solo lectura con tres herramientas; se usa para verificar que cada historia tenga criterios y reglas existentes | Se agregó al final; el desarrollo se guió por las specs en archivos |
+| Seguridad web | No especificada | CSP y cabeceras, una conexión por petición, migración de la base | Hallazgos de la revisión |
+| Cliente | PWA | PWA servida por el mismo backend (sin segundo servicio) | Un solo proceso para la demo y el uso personal |
+
+No cambió: SQLite, FastAPI, la regla de que la IA nunca escribe en la base ni genera SQL, y los datos sintéticos en el repositorio.

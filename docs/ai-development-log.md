@@ -8,11 +8,11 @@ Registro de cómo se usó IA para desarrollar este proyecto, qué propuso, qué 
 | --- | --- | --- | --- |
 | Planificador | Convierte requisitos en especificaciones, historias, criterios y tareas | Claude Code (modelo Claude Sonnet 5.5) | Aprobar su propio plan |
 | Implementador | Escribe código y pruebas por historia, en una rama | Claude Code | Integrar a `main` sin PR y sin CI en verde |
-| Revisor | Revisa cada diff y el resultado real de las pruebas | Claude Code (sesión de revisión separada) y revisión humana | Declarar "todo bien" sin evidencia |
-| Documentador | Sugiere README y documentación a partir del código aprobado | Claude Code y Ollama (qwen2.5) | Escribir sin que se revise |
-| Servicios de IA de la app | Categorizar, priorizar alertas, redactar | Jev (TypeSafe AI) y Ollama local | Ejecutar SQL o escribir en la base de datos |
+| Revisor | Revisa cada diff y el resultado real de las pruebas | Claude Code, con una pasada de revisión de código por PR (habilidad `/code-review`, nivel medio) | Declarar "todo bien" sin evidencia |
+| Documentador | Escribe README, arquitectura final, guía de uso y guion de la presentación a partir del código aprobado | Claude Code | Publicar sin que la persona lo revise |
+| Servicios de IA de la app (no son agentes de desarrollo) | Categorizar, priorizar alertas, interpretar preguntas y reescribir el resumen | Jev (TypeSafe AI) y Ollama local | Ejecutar SQL o escribir en la base de datos |
 
-La herramienta MCP de requisitos (solo lectura) entrega al Planificador el requisito autorizado.
+El servidor MCP de requisitos (`herramientas/mcp_requisitos.py`, solo lectura) entrega al Planificador la historia, sus criterios y las reglas de negocio. Se agregó al final del desarrollo: durante la construcción las especificaciones se leyeron de `docs/specs/`, y al terminar el Planificador usó el servidor para verificar las 22 historias (`docs/trazas/01_verificacion_requisitos_mcp.txt`).
 
 ## Convención de commits
 
@@ -41,16 +41,46 @@ La herramienta MCP de requisitos (solo lectura) entrega al Planificador el requi
 | 2026-12-14 | Implementador | HU18 | App web instalable para el celular (HTML, CSS y JavaScript sin dependencias) | PWA con 9 pantallas, probada en un navegador con ancho de celular | Aceptado tras revisión | PR #29. La prueba manual encontró que el servicio sin conexión no se registra dentro del navegador de la herramienta; se verificó que `sw.js` se sirve bien y queda pendiente probarlo en un navegador real |
 | 2026-12-14 | Revisor | HU18 | Revisar el diff del PR #29 | 7 hallazgos: 2 importantes (guardar sin cambios movía una subcategoría a una categoría nueva; una respuesta lenta de otra pestaña pisaba la pantalla actual) y 5 menores (caché con errores, mes compartido entre pantallas, foco del modal, falta de CSP, sin pruebas de la lógica de la interfaz) | 7 corregidos | Se verificó en el navegador que ya no se crea la categoría `Metro` de primer nivel |
 
-## Tiempo estimado: con IA frente a sin IA
+## Tiempo: con IA frente a sin IA
 
-| Bloque | Con IA (real) | Sin IA (estimado) | Nota |
+Tiempos **medidos** (GitHub, hora UTC del 14 de diciembre de 2026): desde que se abre cada PR hasta que se integra, e incluye pruebas, revisión del Revisor y correcciones.
+
+| PR | Bloque | Abierto → integrado | Líneas (+/−) |
 | --- | --- | --- | --- |
-| Especificaciones | | | Se completa al final |
-| Backend | | | |
-| Frontend | | | |
-| Pruebas y CI | | | |
-| Documentación | | | |
+| #23 | Especificaciones v1.0 | 03:17 → 03:24 (6 min) | +434 / −0 |
+| #24 | Usuarios, sesiones y cuentas | 03:26 → 03:37 (11 min) | +605 / −3 |
+| #25 | Movimientos, transferencias, compartidos, reembolsos | 03:39 → 03:41 (2 min) | +799 / −5 |
+| #26 | Importación segura y categorización con IA | 03:44 → 03:47 (2 min) | +755 / −13 |
+| #27 | Presupuestos, panel y alertas | 03:49 → 03:52 (3 min) | +698 / −4 |
+| #28 | Asistente, resumen y prioridad de alertas | 03:56 → 03:59 (3 min) | +975 / −9 |
+| #29 | App web para el celular (PWA) | 04:04 → 04:08 (4 min) | +869 / −1 |
 
-## Intervenciones humanas (resumen)
+Del primer commit (22:16, hora local) a la integración de la PWA pasaron 52 minutos de reloj. Esa cifra **no incluye** la conversación previa de definición del proyecto, la escritura de la documentación final ni las pruebas manuales.
 
-Se completa al terminar: respuestas de la IA corregidas o rechazadas / total de intervenciones.
+Tiempo **sin IA** (estimado, no medido): unas 70 horas de trabajo (rango 50 a 90 h) para 2 100 líneas de backend, 620 de interfaz, 1 900 de pruebas, 66 criterios de aceptación con prueba, CI y documentación. Es una estimación de la persona responsable y puede ajustarse; no hay forma de medir lo que no se hizo.
+
+## Intervenciones humanas y correcciones
+
+| Concepto | Cantidad |
+| --- | --- |
+| Hallazgos del Revisor sobre el código (6 PR) | 45 (18 importantes y 27 menores) |
+| Corregidos en el mismo PR | 42 |
+| Pospuestos | 3 (uno se corrigió después en el PR #25; quedan la caducidad de sesiones y el tiempo de respuesta del login) |
+| Fallos del propio Implementador detectados por sus pruebas antes de la revisión | 4 (un booleano aceptado como monto, tres expectativas de prueba mal escritas) |
+| Respuestas del Planificador corregidas por la persona | 1 (asistente y resumen eran opcionales; ya estaban comprometidos con el profesor) |
+| Decisiones y aprobaciones de la persona | 7: aprobar las especificaciones v1.0, aprobar el PR #24 y los siguientes con CI y revisión en verde, pedir Jev, pedir las funciones de uso personal, decidir que los datos reales no van al repositorio, decidir cómo se etiquetan los commits, aceptar el alcance recortado (hospedaje y envío automático fuera de esta entrega) |
+| Merges | 7, todos con el check de CI en verde |
+
+### Qué tipos de error cometió la IA
+
+1. **Entradas del modelo sin validar del todo:** el asistente aceptaba valores no hashables y dejaba pasar texto del modelo a la respuesta; se corrigió con validación estricta (RN-100, RN-101).
+2. **Fechas y texto:** `hoy?` no se reconocía por la puntuación y `en el mes de noviembre` se tomaba como el mes actual.
+3. **Concurrencia y bloqueos:** una conexión de SQLite compartida entre hilos, un endpoint `async` que bloqueaba el servidor y una llamada de red con la base bloqueada.
+4. **Reglas de negocio mal modeladas:** las reglas por subcadena clasificaban mal, y desmarcar `reembolsable` dejaba reembolsos huérfanos.
+5. **Interfaz:** guardar sin cambios movía una subcategoría a una categoría nueva, y una respuesta lenta pisaba la pantalla actual.
+
+### Lo que **no** se verificó
+
+- Jev se probó con respuestas simuladas (transporte HTTP simulado); la prueba contra el servicio real requiere una clave y no está en el repositorio.
+- El servicio sin conexión de la PWA no se registró en el navegador de la herramienta de pruebas; se verificó que el archivo se sirve bien y queda pendiente probarlo en un navegador real con HTTPS.
+- La interfaz se probó a mano en un navegador con ancho de celular, no con pruebas automatizadas de navegador (sí hay pruebas de sus funciones puras con node).

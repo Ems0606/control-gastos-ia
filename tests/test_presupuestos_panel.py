@@ -50,7 +50,7 @@ def test_avisos_desde_80_y_100_por_ciento(cliente, auth, cuenta, gastado, estado
 def test_el_presupuesto_cuenta_solo_el_gasto_propio(cliente, auth, cuenta):
     presupuesto(cliente, auth, "Comida", 100)
     gasto(cliente, auth, cuenta, 60, "2026-12-05", mi_parte_pct=50)
-    assert progreso(cliente, auth)["Comida"]["gastado"] == 3000  # AC12.3
+    assert progreso(cliente, auth)["Comida"]["gastado"] == 3000  # AC12.3, AC10.2 (el presupuesto usa el gasto propio)
 
 
 def test_las_transferencias_no_cuentan_en_el_presupuesto(cliente, auth, cuenta):
@@ -99,7 +99,7 @@ def test_resumen_mensual(cliente, auth, cuenta):
     gasto(cliente, auth, cuenta, 99, "2026-11-30", cat="Comida")  # otro mes
     r = cliente.get("/panel/resumen", params={"periodo": "mes", "fecha": "2026-12-15"}, headers=auth).json()
     assert (r["desde"], r["hasta"]) == ("2026-12-01", "2026-12-31")
-    assert r["gastos_propios"] == 4000 + 3000 + 2000 and r["gastos_brutos"] == 4000 + 6000 + 2000  # AC13.1
+    assert r["gastos_propios"] == 4000 + 3000 + 2000 and r["gastos_brutos"] == 4000 + 6000 + 2000  # AC13.1, AC10.2 (el panel usa el gasto propio)
     assert r["ingresos"] == 50000 and r["balance"] == 50000 - 9000  # AC13.3
     cats = {c["nombre"]: c["total"] for c in r["por_categoria"]}
     assert cats == {"Comida": 7000, "Ocio": 2000}  # AC13.2: la subcategoría suma en su padre
