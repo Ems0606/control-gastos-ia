@@ -1,0 +1,6 @@
+Date	Account	Category	Subcategory	Note	Amount	Income/Expense	Description
+12/01/2026	Debito	Comida	Comida CO	Cafe Central	3.50	Expenses	Cafe Central
+12/02/2026	Visa	Compras		Tienda Ejemplo	45.00	Expenses	Tienda Ejemplo
+12/02/2026	Debito			Sueldo	500.00	Income	Sueldo diciembre
+12/03/2026	Debito	Visa		Pago tarjeta	20.00	Transfer-Out	Pago tarjeta Visa
+12/03/2026	Visa	Debito		Pago tarjeta	20.00	Transfer-In	Pago tarjeta Visa

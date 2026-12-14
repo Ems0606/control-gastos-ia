@@ -13,6 +13,12 @@ def _hash_rapido(monkeypatch):
     monkeypatch.setattr(seguridad, "ITERACIONES", 1000)
 
 
+@pytest.fixture(autouse=True)
+def _sin_ia_real(monkeypatch):
+    # Las pruebas nunca llaman a servicios externos ni usan claves reales.
+    monkeypatch.delenv("JEV_API_KEY", raising=False)
+
+
 @pytest.fixture
 def db():
     con = conectar(":memory:")

@@ -7,6 +7,7 @@ from pydantic import BaseModel, StrictBool, StrictInt
 from app.deps import get_db, usuario_actual
 from app.dinero import Monto, MontoInvalido, a_centavos
 from app.servicios import categorizacion as cat
+from app.servicios import ia
 from app.servicios import movimientos as mov
 
 router = APIRouter(tags=["movimientos"])
@@ -83,7 +84,7 @@ def _insertar(db, usuario_id, d: MovimientoNuevo, monto: int, descripcion: str, 
             categoria_id = mov.obtener_o_crear_categoria(db, usuario_id, d.categoria, None, tipo_cat)
         origen, confianza, revision = "manual", None, False
     else:
-        categoria_id, origen, confianza, revision = cat.categorizar(db, usuario_id, descripcion)
+        categoria_id, origen, confianza, revision = cat.categorizar(db, usuario_id, descripcion, ia.obtener_clasificador())
     cur = db.execute(
         "INSERT INTO movimiento (usuario_id, cuenta_id, categoria_id, fecha, monto, tipo, nota, descripcion, "
         "mi_parte_pct, reembolsable, origen_categoria, confianza, requiere_revision) "
