@@ -11,6 +11,7 @@ import re
 from datetime import date, datetime
 
 from app.dinero import MontoInvalido, a_centavos
+from app.servicios import alertas
 from app.servicios import categorizacion as cat
 from app.servicios.movimientos import obtener_o_crear_categoria
 
@@ -184,11 +185,12 @@ def importar(db, usuario_id: int, contenido: bytes, clasificador=None) -> dict:
         else:
             categoria_id, origen, confianza, revision = cat.categorizar(
                 db, usuario_id, descripcion, ia_limitada, tipo)
-        db.execute(
+        nuevo_id = db.execute(
             "INSERT INTO movimiento (usuario_id, cuenta_id, categoria_id, fecha, monto, tipo, nota, descripcion, huella, "
             "origen_categoria, confianza, requiere_revision) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
             (usuario_id, cuenta_id, categoria_id, fecha, monto, tipo, f["note"], descripcion, h, origen, confianza,
-             int(revision)))
+             int(revision))).lastrowid
+        alertas.evaluar(db, usuario_id, nuevo_id)
         resumen["importados"] += 1
     db.commit()
     resumen["cuentas_creadas"] = sorted(creadas)

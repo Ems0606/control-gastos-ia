@@ -4,14 +4,17 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
-from app.routers import auth, categorias, cuentas, importar, movimientos
+from app.routers import alertas, auth, categorias, cuentas, importar, movimientos, panel, presupuestos
 
-app = FastAPI(title="Control de gastos con IA", version="0.4.0")
+app = FastAPI(title="Control de gastos con IA", version="0.5.0")
 app.include_router(auth.router)
 app.include_router(cuentas.router)
 app.include_router(categorias.router)
 app.include_router(movimientos.router)
 app.include_router(importar.router)
+app.include_router(presupuestos.router)
+app.include_router(panel.router)
+app.include_router(alertas.router)
 
 
 @app.exception_handler(HTTPException)
