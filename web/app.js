@@ -1,8 +1,8 @@
 "use strict";
+/* Requiere utiles.js (se carga antes). */
 /* Control de gastos con IA: app web instalable (PWA). JavaScript sin dependencias.
    Todo el texto que viene del servidor o del usuario se escapa con h() antes de mostrarse. */
 
-const h = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = (s, r = document) => r.querySelector(s);
 
 function guardado(k) { try { return localStorage.getItem(k); } catch { return null; } }
@@ -10,24 +10,19 @@ function guardar(k, v) { try { v === null ? localStorage.removeItem(k) : localSt
 
 const estado = {
   token: guardado("token"), moneda: "USD", correo: "", vista: "inicio", sub: null,
-  cuentas: [], categorias: [], q: "", mes: null, periodo: "mes", ref: null, chat: [], modo: "entrar",
+  cuentas: [], categorias: [], q: "", meses: {}, periodo: "mes", ref: null, chat: [], modo: "entrar",
 };
 
 // ---------------------------------------------------------------- utilidades
+function mesActual(clave) { return estado.meses[clave] || mesDe(hoyISO()); }
 function hoyISO() { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
-function mesDe(iso) { return iso.slice(0, 7); }
-function sumarMeses(mes, n) { const [a, m] = mes.split("-").map(Number); const d = new Date(a, m - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; }
-function sumarDias(iso, n) { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
-function finDeMes(mes) { const [a, m] = mes.split("-").map(Number); return `${mes}-${String(new Date(a, m, 0).getDate()).padStart(2, "0")}`; }
-const NOMBRES_MES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-function nombreMes(mes) { const [a, m] = mes.split("-").map(Number); return `${NOMBRES_MES[m - 1]} ${a}`; }
+
 
 function fmt(c) {
   const n = (c ?? 0) / 100;
   try { return new Intl.NumberFormat("es", { style: "currency", currency: estado.moneda }).format(n); }
   catch { return n.toFixed(2) + " " + estado.moneda; }
 }
-function dec(c) { return ((c ?? 0) / 100).toFixed(2); }
 
 function aviso(texto, error = false) {
   const el = $("#aviso"); el.textContent = texto; el.className = "aviso" + (error ? " error" : ""); el.hidden = false;
@@ -54,8 +49,17 @@ async function api(ruta, { metodo = "GET", cuerpo, form, params } = {}) {
 
 function cerrarSesion() { guardar("token", null); estado.token = null; estado.cuentas = []; estado.categorias = []; pintar(); }
 
-function abrirModal(html) { const m = $("#modal"); m.innerHTML = `<div class="hoja">${html}</div>`; m.hidden = false; }
-function cerrarModal() { const m = $("#modal"); m.hidden = true; m.innerHTML = ""; }
+let foco = null;
+function abrirModal(html) {
+  const m = $("#modal"); foco = document.activeElement;
+  m.innerHTML = `<div class="hoja" role="dialog" aria-modal="true" tabindex="-1">${html}</div>`; m.hidden = false;
+  const primero = m.querySelector("input, select, button.peligro, button"); (primero || m.firstElementChild).focus();
+}
+function cerrarModal() {
+  const m = $("#modal"); m.hidden = true; m.innerHTML = "";
+  if (foco && foco.isConnected) foco.focus();
+  foco = null;
+}
 
 // ---------------------------------------------------------------- carga base
 async function cargarBase() {
@@ -79,15 +83,20 @@ function marco(contenido) {
     `<button data-accion="vista" data-id="${id}" class="${estado.vista === id ? "activa" : ""}" aria-label="${t}"><span class="ic">${ic}</span>${t}</button>`).join("")}</nav>`;
 }
 
+let pintado = 0;
 async function pintar() {
   const app = $("#app");
+  const mio = ++pintado;  // solo el último render puede escribir en la pantalla
   if (!estado.token) { app.innerHTML = pantallaAcceso(); return; }
   try {
     if (!estado.correo) await cargarBase();
     const vistas = { inicio: vistaInicio, movs: vistaMovs, cuentas: vistaCuentas, panel: vistaPanel, mas: vistaMas };
     app.innerHTML = marco('<p class="suave">Cargando…</p>');
-    app.innerHTML = marco(await vistas[estado.vista]());
+    const html = await vistas[estado.vista]();
+    if (mio !== pintado) return;
+    app.innerHTML = marco(html);
   } catch (e) {
+    if (mio !== pintado) return;
     app.innerHTML = marco(`<div class="tarjeta mal">${h(e.message)}</div><button data-accion="reintentar">Reintentar</button>`);
   }
 }
@@ -140,7 +149,7 @@ function barraPresupuesto(p) {
 
 // ---------------------------------------------------------------- movimientos
 async function vistaMovs() {
-  const mes = estado.mes || mesDe(hoyISO()); estado.mes = mes;
+  const mes = mesActual("movs");
   const lista = await api("/movimientos", { params: { desde: mes + "-01", hasta: finDeMes(mes), q: estado.q, limite: 300 } });
   const cuentas = Object.fromEntries(estado.cuentas.map((c) => [c.id, c.nombre]));
   const filas = lista.map((m) => {
@@ -155,8 +164,8 @@ async function vistaMovs() {
       <div class="monto ${clase}">${signo < 0 ? "−" : "+"}${dec(m.monto)}</div></div>`;
   }).join("") || `<p class="vacio">Sin movimientos en ${h(nombreMes(mes))}.</p>`;
   return `<div class="barra"><h1>Movimientos</h1><button class="mini" data-accion="nuevo">+ Nuevo</button></div>
-    <div class="sel-mes"><button class="sec mini" data-accion="mes" data-n="-1" aria-label="Mes anterior">‹</button><strong>${h(nombreMes(mes))}</strong>
-      <button class="sec mini" data-accion="mes" data-n="1" aria-label="Mes siguiente">›</button></div>
+    <div class="sel-mes"><button class="sec mini" data-accion="mes" data-clave="movs" data-n="-1" aria-label="Mes anterior">‹</button><strong>${h(nombreMes(mes))}</strong>
+      <button class="sec mini" data-accion="mes" data-clave="movs" data-n="1" aria-label="Mes siguiente">›</button></div>
     <form data-form="buscar"><label for="q">Buscar</label><input id="q" name="q" value="${h(estado.q)}" placeholder="descripción o nota" type="search"></form>
     <div class="tarjeta">${filas}</div>`;
 }
@@ -166,7 +175,7 @@ function formMovimiento(m) {
   m = m || { tipo: "gasto", fecha: hoyISO(), mi_parte_pct: 100, reembolsable: false, descripcion: "", monto: 0, nota: "", categoria: "" };
   const cat = m.categoria ? (m.subcategoria || m.categoria) : "";
   return `<h1>${nuevo ? "Nuevo movimiento" : "Editar movimiento"}</h1>${datalistCategorias()}
-    <form data-form="movimiento" data-id="${nuevo ? "" : m.id}" class="campos">
+    <form data-form="movimiento" data-id="${nuevo ? "" : m.id}" data-cat="${h(cat)}" data-padre="${h(m.categoria || "")}" class="campos">
       ${nuevo ? `<label for="tipo">Tipo</label><select id="tipo" name="tipo"><option value="gasto">Gasto</option><option value="ingreso">Ingreso</option></select>
         <label for="cuenta_id">Cuenta</label><select id="cuenta_id" name="cuenta_id">${opcionesCuentas(guardado("cuenta_rapida"))}</select>` : ""}
       <label for="descripcion">Descripción</label><input id="descripcion" name="descripcion" value="${h(m.descripcion)}" required>
@@ -258,11 +267,11 @@ async function vistaMas() {
 }
 
 async function subPresupuestos() {
-  const mes = estado.mes || mesDe(hoyISO()); estado.mes = mes;
+  const mes = mesActual("pres");
   const d = await api("/presupuestos", { params: { mes } });
   return `<div class="barra"><h1>Presupuestos</h1><button class="mini" data-accion="nuevo-presupuesto">+ Fijar</button></div>
-    <div class="sel-mes"><button class="sec mini" data-accion="mes" data-n="-1" aria-label="Mes anterior">‹</button><strong>${h(nombreMes(mes))}</strong>
-      <button class="sec mini" data-accion="mes" data-n="1" aria-label="Mes siguiente">›</button></div>
+    <div class="sel-mes"><button class="sec mini" data-accion="mes" data-clave="pres" data-n="-1" aria-label="Mes anterior">‹</button><strong>${h(nombreMes(mes))}</strong>
+      <button class="sec mini" data-accion="mes" data-clave="pres" data-n="1" aria-label="Mes siguiente">›</button></div>
     <div class="tarjeta">${d.presupuestos.map(barraPresupuesto).join("") || `<p class="vacio">Sin presupuestos este mes.</p>`}</div>
     <p class="suave">Solo cuenta tu parte de los gastos compartidos; las transferencias y pagos de tarjeta no cuentan.</p>`;
 }
@@ -293,10 +302,10 @@ async function subAsistente() {
 }
 
 async function subResumen() {
-  const mes = estado.mes || mesDe(hoyISO()); estado.mes = mes;
+  const mes = mesActual("resumen");
   const d = await api("/resumen", { params: { mes } });
-  return `<h1>Resumen</h1><div class="sel-mes"><button class="sec mini" data-accion="mes" data-n="-1" aria-label="Mes anterior">‹</button><strong>${h(nombreMes(mes))}</strong>
-    <button class="sec mini" data-accion="mes" data-n="1" aria-label="Mes siguiente">›</button></div>
+  return `<h1>Resumen</h1><div class="sel-mes"><button class="sec mini" data-accion="mes" data-clave="resumen" data-n="-1" aria-label="Mes anterior">‹</button><strong>${h(nombreMes(mes))}</strong>
+    <button class="sec mini" data-accion="mes" data-clave="resumen" data-n="1" aria-label="Mes siguiente">›</button></div>
     <div class="tarjeta"><strong>Consejos</strong><ul>${d.consejos.map((c) => `<li>${h(c)}</li>`).join("")}</ul></div>
     <div class="tarjeta" id="texto-resumen"><p>${h(d.texto)}</p><p class="suave">Redacción: ${d.redaccion === "llm" ? "IA local" : "reglas"}</p></div>
     <button class="sec" data-accion="reescribir">Reescribir con IA local</button>`;
@@ -325,7 +334,7 @@ const acciones = {
   modo() { estado.modo = estado.modo === "entrar" ? "registro" : "entrar"; pintar(); },
   cerrar() { cerrarModal(); },
   salir() { cerrarSesion(); },
-  mes(el) { estado.mes = sumarMeses(estado.mes || mesDe(hoyISO()), Number(el.dataset.n)); pintar(); },
+  mes(el) { const k = el.dataset.clave; estado.meses[k] = sumarMeses(mesActual(k), Number(el.dataset.n)); pintar(); },
   periodo(el) { estado.periodo = el.dataset.id; pintar(); },
   ref(el) {
     const n = Number(el.dataset.n), ref = estado.ref || hoyISO();
@@ -335,7 +344,8 @@ const acciones = {
   nuevo() { abrirModal(formMovimiento(null)); },
   async editar(el) {
     try {
-      const lista = await api("/movimientos", { params: { desde: estado.mes + "-01", hasta: finDeMes(estado.mes), limite: 300 } });
+      const mes = mesActual("movs");
+      const lista = await api("/movimientos", { params: { desde: mes + "-01", hasta: finDeMes(mes), limite: 300 } });
       const m = lista.find((x) => String(x.id) === el.dataset.id);
       if (!m) return;
       if (m.tipo.startsWith("transferencia")) {
@@ -366,7 +376,7 @@ const acciones = {
     abrirModal(`<h1>Fijar presupuesto</h1>${datalistCategorias()}<form data-form="presupuesto" class="campos">
       <label for="categoria">Categoría (debe existir)</label><input id="categoria" name="categoria" list="cats" required autocomplete="off">
       <label for="limite">Límite mensual</label><input id="limite" name="limite" inputmode="decimal" required>
-      <p class="suave">Para ${h(nombreMes(estado.mes || mesDe(hoyISO())))}.</p><button type="submit">Guardar</button><button type="button" class="sec" data-accion="cerrar">Cancelar</button></form>`);
+      <p class="suave">Para ${h(nombreMes(mesActual("pres")))}.</p><button type="submit">Guardar</button><button type="button" class="sec" data-accion="cerrar">Cancelar</button></form>`);
   },
   reembolso(el) {
     abrirModal(`<h1>Registrar reembolso</h1><form data-form="reembolso" data-id="${el.dataset.id}" class="campos">
@@ -381,7 +391,7 @@ const acciones = {
   async reescribir() {
     aviso("Reescribiendo con la IA local…");
     try {
-      const d = await api("/resumen", { params: { mes: estado.mes, redactar: "true" } });
+      const d = await api("/resumen", { params: { mes: mesActual("resumen"), redactar: "true" } });
       $("#texto-resumen").innerHTML = `<p>${h(d.texto)}</p><p class="suave">Redacción: ${d.redaccion === "llm" ? "IA local" : "reglas (la IA local no estaba disponible o cambió una cifra)"}</p>`;
     } catch (e) { aviso(e.message, true); }
   },
@@ -422,7 +432,8 @@ const formularios = {
     };
     const cat = f.categoria.value.trim();
     if (id) {
-      if (cat) base.categoria = cat;
+      // solo se envía la categoría si la persona la cambió; una subcategoría conserva su categoría padre
+      if (cat && cat !== f.dataset.cat) base.categoria = cat;
       if (!f.mi_parte_pct) { delete base.mi_parte_pct; delete base.reembolsable; }
       await api("/movimientos/" + id, { metodo: "PATCH", cuerpo: base });
     } else {
@@ -440,7 +451,7 @@ const formularios = {
     cerrarModal(); aviso("Transferencia registrada"); await pintar();
   },
   async presupuesto(f) {
-    await api("/presupuestos", { metodo: "PUT", cuerpo: { categoria: f.categoria.value, mes: estado.mes || mesDe(hoyISO()), limite: f.limite.value } });
+    await api("/presupuestos", { metodo: "PUT", cuerpo: { categoria: f.categoria.value, mes: mesActual("pres"), limite: f.limite.value } });
     cerrarModal(); aviso("Presupuesto guardado"); await pintar();
   },
   async reembolso(f) {

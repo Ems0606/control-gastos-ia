@@ -39,7 +39,8 @@ def test_la_api_tiene_prioridad_sobre_la_app(cliente):
 
 def test_el_js_escapa_el_texto_del_usuario_y_no_usa_eval():
     js = (WEB / "app.js").read_text(encoding="utf-8")
-    assert "const h = (s) =>" in js and "&lt;" in js
+    utiles = (WEB / "utiles.js").read_text(encoding="utf-8")
+    assert "const h = (s) =>" in utiles and "&lt;" in utiles
     assert "eval(" not in js and "document.write" not in js
     # los avisos usan textContent (no interpretan HTML); el resto del texto del usuario pasa por h()
     assert "el.textContent = texto" in js
@@ -66,6 +67,27 @@ def test_el_javascript_tiene_sintaxis_valida():
     node = shutil.which("node")
     if node is None:
         pytest.skip("node no está instalado")
-    for archivo in ("app.js", "sw.js"):
+    for archivo in ("app.js", "utiles.js", "sw.js"):
         r = subprocess.run([node, "--check", str(WEB / archivo)], capture_output=True, text=True)
         assert r.returncode == 0, r.stderr
+
+
+def test_las_respuestas_llevan_cabeceras_de_seguridad(cliente):
+    for ruta in ("/", "/salud", "/app.js"):
+        r = cliente.get(ruta)
+        assert "default-src 'self'" in r.headers["content-security-policy"] and "script-src 'self'" in r.headers["content-security-policy"]
+        assert r.headers["x-content-type-options"] == "nosniff"
+
+
+def test_el_service_worker_no_guarda_respuestas_con_error(cliente):
+    assert "if (r.ok)" in cliente.get("/sw.js").text
+
+
+def test_el_formulario_de_edicion_solo_envia_la_categoria_si_cambio():
+    js = (WEB / "app.js").read_text(encoding="utf-8")
+    assert 'cat !== f.dataset.cat' in js and 'data-cat=' in js
+
+
+def test_cada_pantalla_tiene_su_propio_mes():
+    js = (WEB / "app.js").read_text(encoding="utf-8")
+    assert 'mesActual("movs")' in js and 'mesActual("pres")' in js and 'mesActual("resumen")' in js and "estado.mes " not in js
