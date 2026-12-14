@@ -1,19 +1,15 @@
 """Dependencias comunes: conexión a la base y usuario autenticado (RN-11, RN-12)."""
-import sqlite3
-
 from fastapi import Depends, Header, HTTPException
 
 from app.db import conectar
 
-_con: sqlite3.Connection | None = None
-
-
 def get_db():
-    """Una conexión por proceso; las pruebas la reemplazan con otra."""
-    global _con
-    if _con is None:
-        _con = conectar()
-    return _con
+    """Una conexión por petición (evita compartir una conexión entre hilos)."""
+    con = conectar()
+    try:
+        yield con
+    finally:
+        con.close()
 
 
 def usuario_actual(authorization: str | None = Header(default=None), db=Depends(get_db)):

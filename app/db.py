@@ -3,7 +3,7 @@ import os
 import sqlite3
 from pathlib import Path
 
-RUTA_POR_DEFECTO = "data/privado/gastos.db"
+RUTA_POR_DEFECTO = str(Path(__file__).resolve().parent.parent / "data" / "privado" / "gastos.db")
 
 ESQUEMA = """
 CREATE TABLE IF NOT EXISTS usuario (
@@ -30,9 +30,10 @@ CREATE TABLE IF NOT EXISTS categoria (
     usuario_id INTEGER NOT NULL REFERENCES usuario(id),
     nombre TEXT NOT NULL,
     padre_id INTEGER REFERENCES categoria(id),
-    tipo TEXT NOT NULL DEFAULT 'gasto' CHECK (tipo IN ('gasto','ingreso')),
-    UNIQUE (usuario_id, nombre, padre_id)
+    tipo TEXT NOT NULL DEFAULT 'gasto' CHECK (tipo IN ('gasto','ingreso'))
 );
+CREATE UNIQUE INDEX IF NOT EXISTS ux_categoria
+    ON categoria(usuario_id, nombre, COALESCE(padre_id, 0));
 CREATE TABLE IF NOT EXISTS movimiento (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     usuario_id INTEGER NOT NULL REFERENCES usuario(id),

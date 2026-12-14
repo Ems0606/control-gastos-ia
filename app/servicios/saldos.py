@@ -20,6 +20,6 @@ def saldo_cuenta(db, usuario_id: int, cuenta_id: int, tipo: str, saldo_inicial: 
     entradas = t.get("transferencia_entrada", 0)
     salidas = t.get("transferencia_salida", 0)
     if tipo == "credito":
-        # deuda = deuda inicial + compras - pagos recibidos - reembolsos a la tarjeta
-        return saldo_inicial + gastos - entradas - reembolsos + salidas
+        # deuda = deuda inicial + compras - pagos/ingresos recibidos - reembolsos + adelantos
+        return saldo_inicial + gastos - entradas - ingresos - reembolsos + salidas
     return saldo_inicial + ingresos + entradas + reembolsos - gastos - salidas

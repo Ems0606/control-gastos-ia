@@ -26,7 +26,9 @@ La herramienta MCP de requisitos (solo lectura) entrega al Planificador el requi
 | 2026-12-13 | Planificador | Idea | Mejorar la idea inicial del proyecto | Propuso categorización híbrida (reglas, luego IA validada), alertas por reglas y consultas con filtros validados | Aceptado con cambios | La persona añadió Jev, uso personal, cuentas, tarjetas, compartidos y reembolsos |
 | 2026-12-13 | Planificador | Alcance | Definir núcleo y opcionales | Clasificó el asistente y el resumen como opcionales | **Corregido** | Ya estaban comprometidos en el documento enviado al profesor; pasaron a núcleo |
 | 2026-12-13 | Planificador | Plan | Calendario hasta el 16 de diciembre | Plan de 3 días con núcleo primero | Aceptado | |
-| 2026-12-13 | Planificador | Specs | Escribir outcome, architecture, business-rules, api, data-model, acceptance-criteria | Specs v1.0 | Pendiente de aprobación humana | |
+| 2026-12-13 | Planificador | Specs | Escribir outcome, architecture, business-rules, api, data-model, acceptance-criteria | Specs v1.0 | Aprobado por la persona (PR #23) | |
+| 2026-12-13 | Implementador | HU01, HU02, HU17 | Backend de usuarios, sesiones y cuentas con pruebas | 17 pruebas y 8 archivos de código | Aceptado tras revisión | PR #24 |
+| 2026-12-13 | Revisor | HU01, HU02, HU17 | Revisar el diff del PR #24 | 8 hallazgos: 3 importantes (conexión SQLite compartida entre hilos, UNIQUE con NULL en categorías, deuda de tarjeta ignora ingresos) y 5 menores | 6 corregidos, 2 pospuestos | Pospuestos: caducidad de sesiones y tipo de saldo_inicial (anotados como mejoras) |
 
 ## Tiempo estimado: con IA frente a sin IA
 
