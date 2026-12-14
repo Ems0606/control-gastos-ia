@@ -1,6 +1,23 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 
-app = FastAPI(title="Control de gastos con IA", version="0.1.0")
+from app.routers import auth, cuentas
+
+app = FastAPI(title="Control de gastos con IA", version="0.2.0")
+app.include_router(auth.router)
+app.include_router(cuentas.router)
+
+
+@app.exception_handler(HTTPException)
+async def error_http(_: Request, exc: HTTPException):
+    return JSONResponse(status_code=exc.status_code, content={"detalle": exc.detail})
+
+
+@app.exception_handler(RequestValidationError)
+async def error_validacion(_: Request, exc: RequestValidationError):
+    return JSONResponse(status_code=422, content={"detalle": "Datos inválidos", "errores": jsonable_encoder(exc.errors())})
 
 
 @app.get("/salud")
