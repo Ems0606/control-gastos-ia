@@ -95,6 +95,7 @@ CREATE TABLE IF NOT EXISTS alerta (
     motivo TEXT NOT NULL,
     puntaje REAL,
     estado TEXT NOT NULL DEFAULT 'nueva' CHECK (estado IN ('nueva','vista','descartada')),
+    prioridad REAL,
     UNIQUE (movimiento_id, tipo)
 );
 """
@@ -112,4 +113,13 @@ def conectar(ruta: str | None = None) -> sqlite3.Connection:
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA foreign_keys = ON")
     con.executescript(ESQUEMA)
+    _migrar(con)
     return con
+
+
+def _migrar(con: sqlite3.Connection) -> None:
+    """Bases creadas por versiones anteriores: agrega las columnas nuevas."""
+    columnas = {f["name"] for f in con.execute("PRAGMA table_info(alerta)").fetchall()}
+    if "prioridad" not in columnas:
+        con.execute("ALTER TABLE alerta ADD COLUMN prioridad REAL")
+        con.commit()

@@ -36,6 +36,8 @@ La herramienta MCP de requisitos (solo lectura) entrega al Planificador el requi
 | 2026-12-13 | Revisor | HU07, HU08, HU09 | Revisar el diff del PR #26 | 8 hallazgos: 4 importantes (endpoint async que bloquea el servidor, tope de llamadas a la IA que no cuenta los fallos, importación de transferencias a la misma cuenta, ingresos categorizados como gastos) y 4 menores | 8 corregidos | El Revisor detectó que la defensa contra caídas de Jev no limitaba el costo en tiempo |
 | 2026-12-14 | Implementador | HU12, HU13, HU14 | Presupuestos, panel semanal y mensual, alertas de anomalías | 158 pruebas | Aceptado tras revisión | PR #27. Una prueba propia tenía el valor esperado mal (media 11.00, no 10.00); se corrigió la prueba, no el código |
 | 2026-12-14 | Revisor | HU12, HU13, HU14 | Revisar el diff del PR #27 | 6 hallazgos: 1 importante (el historial de alertas se ordenaba por id, no por fecha, y fallaba con archivos en orden inverso) y 5 menores | 6 corregidos | |
+| 2026-12-14 | Implementador | HU15, HU16, HU19 | Asistente de consulta, resumen con consejos y prioridad de alertas con Jev | 234 pruebas | Aceptado tras revisión | PR #28 |
+| 2026-12-14 | Revisor | HU15, HU16, HU19 | Revisar el diff del PR #28 | 8 hallazgos: 6 importantes (falta de migración de la base, `hoy?` y `ayer?` no reconocidos con signos de puntuación, `en el mes de noviembre` tomado como este mes, valores no hashables del LLM que causaban error 500, texto del LLM que llegaba a la respuesta, llamada de red con la base bloqueada) y 2 menores | 8 corregidos | Dos de los fallos (texto del LLM en la respuesta y error 500) rompían reglas de seguridad de la propia especificación |
 
 ## Tiempo estimado: con IA frente a sin IA
 

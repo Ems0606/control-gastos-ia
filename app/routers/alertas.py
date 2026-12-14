@@ -16,14 +16,14 @@ class Cambio(BaseModel):
 def listar(estado: str | None = None, limite: int = Query(200, ge=1, le=1000), usuario=Depends(usuario_actual), db=Depends(get_db)):
     if estado is not None and estado not in ESTADOS:
         raise HTTPException(400, "Estado inválido")
-    sql = ("SELECT a.id, a.tipo, a.motivo, a.puntaje, a.estado, a.movimiento_id, m.descripcion, m.monto, m.fecha "
+    sql = ("SELECT a.id, a.tipo, a.motivo, a.puntaje, a.prioridad, a.estado, a.movimiento_id, m.descripcion, m.monto, m.fecha "
            "FROM alerta a JOIN movimiento m ON m.id = a.movimiento_id "
            "WHERE a.usuario_id = ? AND m.eliminado = 0")
     args: list = [usuario["id"]]
     if estado:
         sql += " AND a.estado = ?"
         args.append(estado)
-    sql += " ORDER BY a.id DESC LIMIT ?"
+    sql += " ORDER BY a.prioridad IS NULL, a.prioridad DESC, a.id DESC LIMIT ?"
     args.append(limite)
     return [dict(f) for f in db.execute(sql, args).fetchall()]
 

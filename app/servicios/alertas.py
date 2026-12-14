@@ -50,6 +50,25 @@ def reevaluar(db, usuario_id: int, movimiento_id: int) -> list[str]:
     return evaluar(db, usuario_id, movimiento_id)
 
 
+def priorizar(db, usuario_id: int, movimiento_id: int, tipos: list[str], priorizador) -> None:
+    """Pide a Jev la prioridad DESPUÉS de confirmar las alertas, para no llamar a la red con la base bloqueada.
+
+    El texto del movimiento viaja solo como dato (RN-80) y la IA solo ordena (RN-93).
+    """
+    if priorizador is None or not tipos:
+        return
+    m = db.execute("SELECT descripcion, monto FROM movimiento WHERE id = ? AND usuario_id = ?",
+                   (movimiento_id, usuario_id)).fetchone()
+    for tipo in tipos:
+        a = db.execute("SELECT motivo FROM alerta WHERE movimiento_id = ? AND tipo = ?", (movimiento_id, tipo)).fetchone()
+        if m is None or a is None:
+            continue
+        p = priorizador.prioridad(f"{tipo}: {m['descripcion']} | monto {m['monto'] / 100:.2f} | {a['motivo']}")
+        if p is not None:
+            db.execute("UPDATE alerta SET prioridad = ? WHERE movimiento_id = ? AND tipo = ?", (p, movimiento_id, tipo))
+            db.commit()
+
+
 def evaluar(db, usuario_id: int, movimiento_id: int) -> list[str]:
     """Crea las alertas que correspondan a un gasto y devuelve sus tipos."""
     m = db.execute("SELECT * FROM movimiento WHERE id = ? AND usuario_id = ?", (movimiento_id, usuario_id)).fetchone()
