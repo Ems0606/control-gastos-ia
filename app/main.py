@@ -1,12 +1,15 @@
+from pathlib import Path
+
 from fastapi import FastAPI, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 
 from app.routers import alertas, asistente, auth, categorias, cuentas, importar, movimientos, panel, presupuestos, resumen
 
-app = FastAPI(title="Control de gastos con IA", version="0.6.0")
+app = FastAPI(title="Control de gastos con IA", version="0.7.0")
 app.include_router(auth.router)
 app.include_router(cuentas.router)
 app.include_router(categorias.router)
@@ -32,3 +35,9 @@ async def error_validacion(_: Request, exc: RequestValidationError):
 @app.get("/salud")
 def salud():
     return {"estado": "ok"}
+
+
+# La app web (PWA) se sirve al final, para que las rutas de la API tengan prioridad.
+WEB = Path(__file__).resolve().parent.parent / "web"
+if WEB.is_dir():
+    app.mount("/", StaticFiles(directory=WEB, html=True), name="web")
