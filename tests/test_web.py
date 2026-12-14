@@ -97,3 +97,33 @@ def test_la_moneda_del_usuario_se_usa_en_toda_la_interfaz():  # AC17.2
     js = (WEB / "app.js").read_text(encoding="utf-8")
     assert "currency: estado.moneda" in js and "estado.moneda = yo.moneda" in js
     assert "subAjustes" in js and 'data-form="moneda"' in js
+
+
+def test_la_documentacion_interactiva_esta_apagada_por_defecto(cliente):
+    for ruta in ("/docs", "/redoc", "/openapi.json"):
+        assert cliente.get(ruta).status_code == 404, ruta
+    assert "content-security-policy" in cliente.get("/docs").headers  # y todo lleva CSP
+
+
+def test_la_documentacion_se_activa_solo_a_pedido(db):
+    from fastapi.testclient import TestClient
+    from app.deps import get_db
+    from app.main import crear_app
+    activa = crear_app(docs=True)
+    activa.dependency_overrides[get_db] = lambda: db
+    c = TestClient(activa)
+    for ruta in ("/docs", "/redoc"):
+        r = c.get(ruta)
+        assert r.status_code == 200 and "content-security-policy" not in r.headers, ruta  # Swagger usa un CDN
+    assert c.get("/openapi.json").json()["info"]["title"] == "Control de gastos con IA"
+    assert "content-security-policy" in c.get("/").headers  # la app sí lleva CSP
+
+
+def test_la_variable_de_entorno_activa_la_documentacion(monkeypatch):
+    from app.main import crear_app
+    monkeypatch.delenv("DOCS_API", raising=False)
+    assert crear_app().docs_url is None
+    monkeypatch.setenv("DOCS_API", "0")
+    assert crear_app().docs_url is None
+    monkeypatch.setenv("DOCS_API", "1")
+    assert crear_app().docs_url == "/docs"

@@ -7,9 +7,9 @@ Aplicación web de control de gastos personales con IA, desarrollada con agentes
 
 | | |
 | --- | --- |
-| Pruebas | 287 automatizadas, cobertura 97 %, 66 de 66 criterios de aceptación con al menos una prueba que los cita ([trazabilidad](docs/trazabilidad.md)) |
+| Pruebas | 290 automatizadas, cobertura 97 %, 66 de 66 criterios de aceptación con al menos una prueba que los cita ([trazabilidad](docs/trazabilidad.md)) |
 | Historias | 19 de usuario y 3 del proceso, todas cerradas con su PR ([issues](https://github.com/Ems0606/control-gastos-ia/issues?q=is%3Aissue)) |
-| Proceso | 8 Pull Requests con CI; los 7 de código y documentación pasaron por la revisión del rol Revisor antes del merge, y el de especificaciones lo aprobó la persona |
+| Proceso | 9 Pull Requests con CI; los 8 de código y documentación pasaron por la revisión del rol Revisor antes del merge, y el de especificaciones lo aprobó la persona |
 | IA en la app | Jev (decisiones tipadas con probabilidad) y Ollama local (filtros y redacción) |
 | MCP | Servidor de requisitos de solo lectura (`herramientas/mcp_requisitos.py`) que el Planificador usa para verificar historias y reglas |
 
@@ -53,6 +53,7 @@ Entra con `demo@ejemplo.com` y la contraseña `demo-clave-1`. La guía para usar
 | `GASTOS_DB` | Ruta de la base SQLite (por defecto `data/privado/gastos.db`, fuera de Git). |
 | `OLLAMA_URL`, `OLLAMA_MODELO` | Modelo local para el asistente y el resumen (por defecto `qwen2.5:3b`). |
 | `ASISTENTE_LLM=0` | Desactiva el modelo local; el asistente usa solo reglas. |
+| `DOCS_API=1` | Activa Swagger (`/docs`), ReDoc (`/redoc`) y `/openapi.json`. Apagado por defecto. |
 
 Las claves nunca se guardan en el repositorio. Todos los datos versionados son sintéticos.
 
@@ -80,8 +81,8 @@ scripts/        datos de demostración, trazabilidad y verificación de requisit
 
 ## Documentación
 
-- [Outcome](docs/specs/outcome.md) · [Arquitectura (original y final)](docs/specs/architecture.md) · [Reglas de negocio](docs/specs/business-rules.md)
-- [API](docs/specs/api.md) · [Modelo de datos](docs/specs/data-model.md) · [Historias y criterios](docs/specs/acceptance-criteria.md)
+- [Outcome](docs/specs/outcome.md) · [Arquitectura (la enviada al profesor, la v1.0 y la final, con su comparación)](docs/specs/architecture.md) · [Reglas de negocio](docs/specs/business-rules.md)
+- [API](docs/specs/api.md) (la documentación interactiva Swagger está en `/docs` si arrancas el servidor con `DOCS_API=1`; por defecto está apagada) · [Modelo de datos](docs/specs/data-model.md) · [Historias y criterios](docs/specs/acceptance-criteria.md)
 - [AI Development Log](docs/ai-development-log.md) · [Trazabilidad](docs/trazabilidad.md)
 
 ## Cómo se desarrolló (resumen)

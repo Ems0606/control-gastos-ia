@@ -1,6 +1,24 @@
 # Spec: Arquitectura de alto nivel
 
-Versión 1.0 (original, abajo) y versión final (al final del documento) con la comparación de lo que cambió.
+Este documento tiene tres partes:
+
+1. **Arquitectura original: el diagrama enviado al profesor** (la imagen de abajo). Es la referencia contra la que se compara la versión final.
+2. **Especificación v1.0**: el diagrama que se dibujó al escribir las especificaciones (después de la original, con las decisiones del proyecto).
+3. **Arquitectura final**, al terminar el desarrollo, con la comparación frente a la original.
+
+## 1. Arquitectura original (enviada al profesor)
+
+![Arquitectura enviada al profesor](../diagrams/arquitectura_enviada_al_profesor.png)
+
+Resumen del diagrama enviado:
+
+- **Frontend web** (HTML/JS o React, Chart.js): registro de gastos, panel de gráficos, presupuestos y alertas, chat asistente e importar archivo.
+- **Backend API** (Python, FastAPI, SQLAlchemy): autenticación, gastos, importación, presupuestos, reportes y métricas.
+- **Servicio de IA** (salida JSON, tool calling): categorización, detección de anomalías, asistente de consulta, resumen y consejos; llama a un LLM externo con la clave en `.env`.
+- **Base de datos**: SQLite o PostgreSQL.
+- **Proceso con agentes** con aprobación humana en cada etapa: requisitos (GitHub Issues), diseño (draw.io o Mermaid, diseño de la API), código (agente de IA y Git, una rama por historia), pruebas (pytest y gastos etiquetados), revisión (ruff, bandit y pull request) y documentación (Markdown y Swagger); GitHub Actions corre pruebas y revisiones en cada cambio.
+
+## 2. Especificación v1.0 (dibujada al escribir las specs)
 
 ```mermaid
 flowchart LR
@@ -44,7 +62,7 @@ flowchart LR
     H --> GH[GitHub: PR + Actions]
 ```
 
-## Qué hace cada capa
+## Qué hace cada capa (v1.0)
 
 | Capa | Contenido |
 | --- | --- |
@@ -56,7 +74,7 @@ flowchart LR
 | Base de datos | SQLite con los datos del modelo de datos. |
 | Proceso con agentes | Cuatro roles con traspasos por archivos; herramienta MCP de solo lectura que entrega el requisito; aprobación humana antes del merge. |
 
-## Decisiones de diseño
+## Decisiones de diseño (v1.0)
 
 1. **Reglas primero, IA después:** menos llamadas, más predecible, más barato.
 2. **Jev para decisiones tipadas** (categoría con probabilidad, prioridad de alerta); **LLM local para texto libre** (filtros del asistente y redacción). Cada modelo hace lo que mejor hace, como en el Lab 15.
@@ -65,7 +83,7 @@ flowchart LR
 5. **SQLite y archivo local:** sin servidor externo; la demo y el uso personal corren en la misma máquina.
 6. **PWA:** una sola base de código web que funciona en el celular.
 
-## Integraciones
+## Integraciones (v1.0)
 
 | Integración | Para qué | Claves |
 | --- | --- | --- |
@@ -77,7 +95,7 @@ flowchart LR
 
 ---
 
-# Arquitectura final (al terminar el desarrollo)
+# 3. Arquitectura final (al terminar el desarrollo)
 
 ```mermaid
 flowchart LR
@@ -128,7 +146,32 @@ flowchart LR
     H --> GH[GitHub: ramas, issues, PR<br/>Actions: pruebas y artefacto]
 ```
 
-## Qué cambió frente a la arquitectura original
+## Comparación: diagrama enviado al profesor frente a lo construido
+
+| Elemento del diagrama enviado | Lo construido | Estado |
+| --- | --- | --- |
+| Frontend: HTML/JS o React, Chart.js | HTML y JavaScript sin dependencias; los gráficos son SVG propios (sin Chart.js) | Cambió: menos dependencias y la carcasa funciona sin conexión |
+| Pantallas: registro, panel, presupuestos y alertas, chat asistente, importar archivo | Las cinco existen, más cuentas, por cobrar, resumen y ajustes | Cumplido y ampliado |
+| Archivo de gastos CSV/TSV que se sube | La importación acepta TSV y CSV | Cumplido |
+| Backend: Python, FastAPI, SQLAlchemy | FastAPI sí; **SQLAlchemy no**: se usa `sqlite3` con consultas parametrizadas | Cambió |
+| Módulos: autenticación, gastos, importación, presupuestos, reportes y métricas | Todos; «reportes y métricas» son el panel, la evolución y el resumen (no hay un endpoint de métricas propio) | Cumplido |
+| Servicio de IA con salida JSON y tool calling | Salida JSON siempre validada; **no se usó tool calling**: Jev responde preguntas tipadas (`choice`, `noul`) y el modelo local devuelve JSON | Cambió |
+| Categorización de gastos | Reglas primero y Jev para lo que no reconoce | Cumplido |
+| Detección de anomalías | Reglas estadísticas y de duplicados; Jev solo ordena las alertas por prioridad | Cambió: la detección no es por IA |
+| Asistente de consulta | Reglas primero y modelo local si no alcanzan; el filtro se valida y la consulta es del backend | Cumplido |
+| Resumen y consejos | Cifras y consejos por reglas; el modelo local puede reescribir | Cumplido |
+| LLM externo con la clave en `.env` | Jev (externo) con la clave en la variable de entorno `JEV_API_KEY`, más Ollama local. `.env` está en `.gitignore`, pero la app no lo carga sola | Cambió y se amplió |
+| Base de datos SQLite o PostgreSQL | SQLite | Cumplido (PostgreSQL no) |
+| Requisitos: GitHub Issues e historias de usuario | 22 issues, todos cerrados | Cumplido |
+| Diseño: draw.io o Mermaid, diseño de la API | Mermaid y `docs/specs/api.md` | Cumplido |
+| Código: agente de IA y Git, una rama por historia | Una rama por **bloque** de historias (6 ramas para 19 historias) | Parcial |
+| Pruebas: pytest y gastos etiquetados | pytest (290 pruebas); **el conjunto de gastos etiquetados no se creó**, por eso no se midió la precisión de la categorización | Pendiente |
+| Revisión: ruff, bandit y pull request | Pull request y revisión del Revisor; **ruff y bandit no se usaron** | Pendiente |
+| Documentación: Markdown y Swagger | Markdown y Swagger en `/docs` (FastAPI lo genera). Está apagado por defecto y se activa con `DOCS_API=1`, porque carga scripts de un CDN en el mismo origen que la app | Cumplido |
+| Revisión humana que aprueba, corrige o rechaza | Aprobación de las especificaciones y del primer PR; después, aprobación permanente si CI y revisión estaban en verde | Cumplido con salvedad |
+| GitHub Actions: pruebas y revisiones en cada cambio | Pruebas sí; las revisiones automáticas (ruff, bandit) no | Parcial |
+
+## Cambios respecto a la especificación v1.0
 
 | Tema | Original | Final | Por qué |
 | --- | --- | --- | --- |
