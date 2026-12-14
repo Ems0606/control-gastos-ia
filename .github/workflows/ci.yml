@@ -1,0 +1,31 @@
+name: Pruebas y entrega
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pytest --cov=app --cov-report=term-missing -q
+  delivery:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          python -m compileall -q app
+          mkdir -p paquete
+          cp -r app web docs requirements.txt README.md paquete/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paquete-control-gastos
+          path: paquete/
