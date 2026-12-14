@@ -10,6 +10,7 @@ from app.servicios import ia
 from app.servicios.movimientos import obtener_o_crear_categoria
 
 CATEGORIA_POR_DEFECTO = "Otros"
+CATEGORIA_INGRESOS = "Ingresos"
 UMBRAL_CONFIANZA = 0.70
 
 # Reglas generales (RN-50 paso 3): palabra clave -> (categoría, subcategoría)
@@ -55,11 +56,14 @@ def catalogo_del_usuario(db, usuario_id: int) -> dict[str, str]:
     return catalogo
 
 
-def categorizar(db, usuario_id: int, descripcion: str, clasificador=None):
+def categorizar(db, usuario_id: int, descripcion: str, clasificador=None, tipo: str = "gasto"):
     """Devuelve (categoria_id, origen, confianza, requiere_revision).
 
     `clasificador` es opcional: sin él (o si falla) se sigue solo con reglas (RN-54).
     """
+    if tipo == "ingreso":
+        # Los ingresos no usan las reglas ni la IA de gastos: van a la categoría "Ingresos".
+        return obtener_o_crear_categoria(db, usuario_id, CATEGORIA_INGRESOS, None, "ingreso"), "regla", 1.0, False
     d = normalizar(descripcion)
     reglas = db.execute(
         "SELECT palabra_clave, categoria_id FROM regla WHERE usuario_id = ? ORDER BY LENGTH(palabra_clave) DESC",

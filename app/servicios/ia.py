@@ -70,12 +70,17 @@ class ClasificadorJev:
 
     def clasificar(self, descripcion: str, catalogo: dict[str, str]) -> tuple[str, float] | None:
         try:
-            cliente = self._cliente or httpx.Client(timeout=10)
-            r = cliente.post(
-                self._url,
-                headers={"Authorization": f"Bearer {self._api_key}"},
-                json=construir_payload(descripcion, catalogo),
-            )
+            propio = self._cliente is None
+            cliente = httpx.Client(timeout=10) if propio else self._cliente
+            try:
+                r = cliente.post(
+                    self._url,
+                    headers={"Authorization": f"Bearer {self._api_key}"},
+                    json=construir_payload(descripcion, catalogo),
+                )
+            finally:
+                if propio:
+                    cliente.close()
             r.raise_for_status()
             return validar_respuesta(r.json(), catalogo)
         except (httpx.HTTPError, ValueError):

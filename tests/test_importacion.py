@@ -163,3 +163,48 @@ def test_tope_de_llamadas_a_la_ia_por_archivo(db, monkeypatch):
     assert Siempre.n == 2
     revision = db.execute("SELECT COUNT(*) FROM movimiento WHERE requiere_revision = 1").fetchone()[0]
     assert revision == 3
+
+
+def test_las_llamadas_que_fallan_tambien_cuentan_para_el_tope(db, monkeypatch):
+    monkeypatch.setattr(importador, "MAX_LLAMADAS_IA", 3)
+
+    class Caido:
+        n = 0
+        def clasificar(self, descripcion, catalogo):
+            Caido.n += 1
+            return None  # la IA falla
+
+    db.execute("INSERT INTO usuario (correo, hash_contrasena) VALUES ('a@b.com', 'x')")
+    contenido = ENCABEZADO + "".join(fila(desc=f"Raro {i}", nota=f"n{i}", cat="") for i in range(10))
+    importador.importar(db, 1, contenido.encode(), Caido())
+    assert Caido.n == 3  # no 10
+
+
+def test_ingreso_sin_categoria_no_usa_la_ia_ni_las_reglas_de_gasto(db):
+    class NoDebeLlamarse:
+        def clasificar(self, d, c):
+            raise AssertionError("no se debe llamar a la IA para un ingreso")
+
+    db.execute("INSERT INTO usuario (correo, hash_contrasena) VALUES ('a@b.com', 'x')")
+    contenido = ENCABEZADO + fila(tipo="Income", cat="", desc="Sueldo diciembre", nota="s")
+    importador.importar(db, 1, contenido.encode(), NoDebeLlamarse())
+    cat = db.execute("SELECT c.nombre, c.tipo, m.requiere_revision FROM movimiento m JOIN categoria c ON c.id = m.categoria_id").fetchone()
+    assert (cat["nombre"], cat["tipo"], cat["requiere_revision"]) == ("Ingresos", "ingreso", 0)
+
+
+def test_transferencia_a_la_misma_cuenta_es_invalida(cliente, auth):
+    c = ENCABEZADO + fila(tipo="Transfer-Out", cuenta="Visa") + fila(tipo="Transfer-In", cuenta="visa")
+    d = subir(cliente, auth, c).json()
+    assert d["importados"] == 0 and "misma cuenta" in d["invalidos"][0]["motivo"]
+
+
+def test_cuentas_no_se_duplican_por_mayusculas(cliente, auth):
+    subir(cliente, auth, ENCABEZADO + fila(cuenta="Visa", nota="a", desc="a"))
+    subir(cliente, auth, ENCABEZADO + fila(cuenta="visa", nota="b", desc="b"))
+    assert len(cliente.get("/cuentas", headers=auth).json()) == 1
+
+
+def test_el_numero_de_linea_es_el_fisico_aunque_haya_campos_de_varias_lineas(cliente, auth):
+    c = ENCABEZADO + fila(nota='"linea 1\nlinea 2"', desc="uno") + fila(monto="abc")
+    d = subir(cliente, auth, c).json()
+    assert d["invalidos"][0]["linea"] == 4

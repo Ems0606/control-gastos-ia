@@ -32,6 +32,8 @@ La herramienta MCP de requisitos (solo lectura) entrega al Planificador el requi
 | 2026-12-13 | Implementador | HU03-06, HU10, HU11 | Movimientos, frase, transferencias, compartidos y reembolsos | 64 pruebas | Aceptado tras revisión | PR #25 |
 | 2026-12-13 | Revisor | HU03-06, HU10, HU11 | Revisar el diff del PR #25 | 8 hallazgos: 2 importantes (reglas por subcadena capturan descripciones ajenas; desmarcar reembolsable dejaba reembolsos huérfanos) y 6 menores | 7 corregidos, 1 pospuesto | Pospuesto: tipo gasto/ingreso en la búsqueda de categoría |
 | 2026-12-13 | Implementador | HU03 | Rechazo de montos booleanos | Una prueba propia detectó que `true` se aceptaba como monto (coerción de pydantic) | **Corregido** | Fallo del código del propio agente, detectado por una prueba antes de la revisión |
+| 2026-12-13 | Implementador | HU07, HU08, HU09, HU19 (categoría) | Importación segura, categorización con reglas e IA y cliente Jev | 116 pruebas | Aceptado tras revisión | PR #26 |
+| 2026-12-13 | Revisor | HU07, HU08, HU09 | Revisar el diff del PR #26 | 8 hallazgos: 4 importantes (endpoint async que bloquea el servidor, tope de llamadas a la IA que no cuenta los fallos, importación de transferencias a la misma cuenta, ingresos categorizados como gastos) y 4 menores | 8 corregidos | El Revisor detectó que la defensa contra caídas de Jev no limitaba el costo en tiempo |
 
 ## Tiempo estimado: con IA frente a sin IA
 

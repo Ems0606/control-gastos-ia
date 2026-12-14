@@ -25,6 +25,19 @@ class ArchivoInvalido(ValueError):
     pass
 
 
+class _ConTope:
+    """Cuenta TODAS las llamadas a la IA (también las que fallan) y deja de llamar al llegar al tope."""
+
+    def __init__(self, clasificador, tope: int):
+        self._c, self._tope, self.llamadas = clasificador, tope, 0
+
+    def clasificar(self, descripcion, catalogo):
+        if self._c is None or self.llamadas >= self._tope:
+            return None
+        self.llamadas += 1
+        return self._c.clasificar(descripcion, catalogo)
+
+
 def _fecha(texto: str) -> str:
     texto = texto.strip()
     for formato in ("%m/%d/%Y", "%Y-%m-%d"):
@@ -50,7 +63,7 @@ def _tipo_cuenta(nombre: str) -> str:
 
 def _cuenta(db, usuario_id: int, nombre: str, creadas: set) -> int:
     nombre = nombre.strip()
-    fila = db.execute("SELECT id FROM cuenta WHERE usuario_id = ? AND nombre = ?", (usuario_id, nombre)).fetchone()
+    fila = db.execute("SELECT id FROM cuenta WHERE usuario_id = ? AND LOWER(nombre) = LOWER(?)", (usuario_id, nombre)).fetchone()
     if fila:
         return fila["id"]
     cur = db.execute("INSERT INTO cuenta (usuario_id, nombre, tipo) VALUES (?, ?, ?)",
@@ -75,7 +88,8 @@ def leer(contenido: bytes) -> list[tuple[int, dict]]:
     if faltan:
         raise ArchivoInvalido("Faltan columnas: " + ", ".join(faltan))
     filas = []
-    for linea, campos in enumerate(lector, start=2):
+    for campos in lector:
+        linea = lector.line_num
         if not any(c.strip() for c in campos):
             continue
         filas.append((linea, {k: (campos[i].strip() if i < len(campos) else "") for i, k in enumerate(encabezado)}))
@@ -95,7 +109,7 @@ def importar(db, usuario_id: int, contenido: bytes, clasificador=None) -> dict:
     resumen = {"importados": 0, "duplicados": 0, "invalidos": [], "cuentas_creadas": []}
     apariciones: dict = {}
     creadas: set = set()
-    llamadas_ia = 0
+    ia_limitada = _ConTope(clasificador, MAX_LLAMADAS_IA)
     i = 0
     while i < len(filas):
         linea, f = filas[i]
@@ -129,6 +143,9 @@ def importar(db, usuario_id: int, contenido: bytes, clasificador=None) -> dict:
                 i += 1
                 continue
             i += 1
+            if f["account"].strip().lower() == f2["account"].strip().lower():
+                resumen["invalidos"].append({"linea": linea, "motivo": "La transferencia usa la misma cuenta de origen y destino"})
+                continue
             h1 = _huella(usuario_id, f"{fecha}|{f['account']}|{monto}|{f['note']}|{tipo}", apariciones)
             if db.execute("SELECT 1 FROM movimiento WHERE usuario_id = ? AND huella = ?", (usuario_id, h1)).fetchone():
                 resumen["duplicados"] += 2  # la salida y la entrada
@@ -165,10 +182,8 @@ def importar(db, usuario_id: int, contenido: bytes, clasificador=None) -> dict:
                             if f["subcategory"] else obtener_o_crear_categoria(db, usuario_id, f["category"], None, tipo_cat))
             origen, confianza, revision = "importado", None, False
         else:
-            usar = clasificador if llamadas_ia < MAX_LLAMADAS_IA else None
-            categoria_id, origen, confianza, revision = cat.categorizar(db, usuario_id, descripcion, usar)
-            if origen == "ia":
-                llamadas_ia += 1
+            categoria_id, origen, confianza, revision = cat.categorizar(
+                db, usuario_id, descripcion, ia_limitada, tipo)
         db.execute(
             "INSERT INTO movimiento (usuario_id, cuenta_id, categoria_id, fecha, monto, tipo, nota, descripcion, huella, "
             "origen_categoria, confianza, requiere_revision) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
