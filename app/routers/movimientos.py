@@ -2,7 +2,7 @@
 import re
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel
+from pydantic import BaseModel, StrictBool, StrictInt
 
 from app.deps import get_db, usuario_actual
 from app.dinero import Monto, MontoInvalido, a_centavos
@@ -23,8 +23,8 @@ class MovimientoNuevo(BaseModel):
     fecha: str | None = None
     categoria: str | None = None
     subcategoria: str | None = None
-    mi_parte_pct: int = 100
-    reembolsable: bool = False
+    mi_parte_pct: StrictInt = 100
+    reembolsable: StrictBool = False
 
 
 class MovimientoCambio(BaseModel):
@@ -34,8 +34,8 @@ class MovimientoCambio(BaseModel):
     fecha: str | None = None
     categoria: str | None = None
     subcategoria: str | None = None
-    mi_parte_pct: int | None = None
-    reembolsable: bool | None = None
+    mi_parte_pct: StrictInt | None = None
+    reembolsable: StrictBool | None = None
 
 
 class Frase(BaseModel):
@@ -109,7 +109,7 @@ def crear(d: MovimientoNuevo, usuario=Depends(usuario_actual), db=Depends(get_db
     return mov.salida(db, _insertar(db, usuario["id"], d, monto, descripcion, fecha))
 
 
-FRASE = re.compile(r"^(?P<desc>.*?)[\s]*(?P<monto>\d+(?:[.,]\d+)?)\s*$")
+FRASE = re.compile(r"^(?P<desc>.*\S)\s+(?P<monto>\d+(?:[.,]\d{1,2})?)\s*$")
 
 
 @router.post("/movimientos/frase", status_code=201)
@@ -149,8 +149,9 @@ def buscar(
            "LEFT JOIN categoria p ON p.id = c.padre_id WHERE m.usuario_id = ? AND m.eliminado = 0"]
     args: list = [usuario["id"]]
     if q:
-        sql.append("AND (LOWER(m.descripcion) LIKE ? OR LOWER(m.nota) LIKE ?)")
-        like = f"%{q.lower()}%"
+        sql.append("AND (LOWER(m.descripcion) LIKE ? ESCAPE '\\' OR LOWER(m.nota) LIKE ? ESCAPE '\\')")
+        escapado = q.lower().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        like = f"%{escapado}%"
         args += [like, like]
     if desde:
         sql.append("AND m.fecha >= ?")
@@ -186,6 +187,8 @@ def editar(movimiento_id: int, d: MovimientoCambio, usuario=Depends(usuario_actu
     pct = fila["mi_parte_pct"] if d.mi_parte_pct is None else d.mi_parte_pct
     reemb = bool(fila["reembolsable"]) if d.reembolsable is None else d.reembolsable
     _validar_compartido(fila["tipo"], pct, reemb)
+    if not reemb and mov.recibido(db, movimiento_id) > 0:
+        raise HTTPException(400, "No se puede quitar 'reembolsable': ya hay reembolsos registrados")
     # lo ya recibido no puede superar la nueva parte de los demás (RN-63)
     otros = monto - mov.propio(monto, pct)
     if reemb and mov.recibido(db, movimiento_id) > otros:
@@ -217,6 +220,8 @@ def editar(movimiento_id: int, d: MovimientoCambio, usuario=Depends(usuario_actu
 @router.delete("/movimientos/{movimiento_id}")
 def eliminar(movimiento_id: int, usuario=Depends(usuario_actual), db=Depends(get_db)):
     fila = mov.movimiento_del_usuario(db, usuario["id"], movimiento_id)
+    if mov.recibido(db, movimiento_id) > 0:
+        raise HTTPException(400, "No se puede eliminar un gasto que ya tiene reembolsos registrados")
     if fila["grupo_transferencia"] is not None:  # RN-24: el par se elimina junto
         db.execute("UPDATE movimiento SET eliminado = 1 WHERE usuario_id = ? AND grupo_transferencia = ?",
                    (usuario["id"], fila["grupo_transferencia"]))

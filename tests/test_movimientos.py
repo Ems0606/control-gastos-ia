@@ -255,3 +255,38 @@ def test_no_se_reduce_lo_por_cobrar_por_debajo_de_lo_recibido(cliente, auth, cue
     cliente.post(f"/movimientos/{compartido['id']}/reembolsos", json={"cuenta_id": cuenta, "monto": 50}, headers=auth)
     r = cliente.patch(f"/movimientos/{compartido['id']}", json={"mi_parte_pct": 70}, headers=auth)  # otros = 30 < 50
     assert r.status_code == 400
+
+
+# ---- correcciones de la revisión ----
+def test_regla_por_correccion_solo_coincide_con_palabras_completas(cliente, auth, cuenta):
+    m = gasto(cliente, auth, cuenta, desc="Pan").json()
+    cliente.patch(f"/movimientos/{m['id']}", json={"categoria": "Comida"}, headers=auth)
+    assert gasto(cliente, auth, cuenta, desc="Pan dulce").json()["categoria"] == "Comida"
+    assert gasto(cliente, auth, cuenta, desc="Panama Pass").json()["categoria"] == "Otros"
+
+
+def test_no_se_quita_reembolsable_si_hay_reembolsos(cliente, auth, cuenta, compartido):
+    cliente.post(f"/movimientos/{compartido['id']}/reembolsos", json={"cuenta_id": cuenta, "monto": 10}, headers=auth)
+    r = cliente.patch(f"/movimientos/{compartido['id']}", json={"reembolsable": False}, headers=auth)
+    assert r.status_code == 400
+
+
+def test_no_se_elimina_un_gasto_con_reembolsos(cliente, auth, cuenta, compartido):
+    cliente.post(f"/movimientos/{compartido['id']}/reembolsos", json={"cuenta_id": cuenta, "monto": 10}, headers=auth)
+    assert cliente.delete(f"/movimientos/{compartido['id']}", headers=auth).status_code == 400
+
+
+def test_frase_con_miles_se_rechaza_en_vez_de_adivinar(cliente, auth, cuenta):
+    r = cliente.post("/movimientos/frase", json={"frase": "vuelo 1,234.50", "cuenta_id": cuenta}, headers=auth)
+    assert r.status_code == 400
+
+
+def test_busqueda_no_trata_el_porcentaje_como_comodin(cliente, auth, cuenta):
+    gasto(cliente, auth, cuenta, desc="Cafe")
+    assert cliente.get("/movimientos", params={"q": "%"}, headers=auth).json() == []
+    assert cliente.get("/movimientos", params={"q": "_"}, headers=auth).json() == []
+
+
+def test_mi_parte_y_reembolsable_estrictos(cliente, auth, cuenta):
+    assert gasto(cliente, auth, cuenta, mi_parte_pct=True).status_code == 422
+    assert gasto(cliente, auth, cuenta, reembolsable="si").status_code == 422

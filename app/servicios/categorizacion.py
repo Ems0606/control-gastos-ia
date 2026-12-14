@@ -3,6 +3,8 @@
 En este bloque solo hay reglas del usuario; el bloque de categorización
 añade las reglas generales y la IA, sin cambiar esta interfaz.
 """
+import re
+
 from app.servicios.movimientos import obtener_o_crear_categoria
 
 CATEGORIA_POR_DEFECTO = "Otros"
@@ -21,7 +23,7 @@ def categorizar(db, usuario_id: int, descripcion: str):
         (usuario_id,),
     ).fetchall()
     for r in reglas:
-        if r["palabra_clave"] in d:
+        if re.search(r"(?<!\w)" + re.escape(r["palabra_clave"]) + r"(?!\w)", d):
             return r["categoria_id"], "regla", 1.0, False
     categoria_id = obtener_o_crear_categoria(db, usuario_id, CATEGORIA_POR_DEFECTO)
     return categoria_id, "regla", None, True

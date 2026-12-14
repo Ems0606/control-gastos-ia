@@ -29,6 +29,9 @@ La herramienta MCP de requisitos (solo lectura) entrega al Planificador el requi
 | 2026-12-13 | Planificador | Specs | Escribir outcome, architecture, business-rules, api, data-model, acceptance-criteria | Specs v1.0 | Aprobado por la persona (PR #23) | |
 | 2026-12-13 | Implementador | HU01, HU02, HU17 | Backend de usuarios, sesiones y cuentas con pruebas | 17 pruebas y 8 archivos de código | Aceptado tras revisión | PR #24 |
 | 2026-12-13 | Revisor | HU01, HU02, HU17 | Revisar el diff del PR #24 | 8 hallazgos: 3 importantes (conexión SQLite compartida entre hilos, UNIQUE con NULL en categorías, deuda de tarjeta ignora ingresos) y 5 menores | 6 corregidos, 2 pospuestos | Pospuestos: caducidad de sesiones y tipo de saldo_inicial (anotados como mejoras) |
+| 2026-12-13 | Implementador | HU03-06, HU10, HU11 | Movimientos, frase, transferencias, compartidos y reembolsos | 64 pruebas | Aceptado tras revisión | PR #25 |
+| 2026-12-13 | Revisor | HU03-06, HU10, HU11 | Revisar el diff del PR #25 | 8 hallazgos: 2 importantes (reglas por subcadena capturan descripciones ajenas; desmarcar reembolsable dejaba reembolsos huérfanos) y 6 menores | 7 corregidos, 1 pospuesto | Pospuesto: tipo gasto/ingreso en la búsqueda de categoría |
+| 2026-12-13 | Implementador | HU03 | Rechazo de montos booleanos | Una prueba propia detectó que `true` se aceptaba como monto (coerción de pydantic) | **Corregido** | Fallo del código del propio agente, detectado por una prueba antes de la revisión |
 
 ## Tiempo estimado: con IA frente a sin IA
 
