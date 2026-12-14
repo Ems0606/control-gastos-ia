@@ -62,7 +62,7 @@ flowchart LR
     H --> GH[GitHub: PR + Actions]
 ```
 
-## Qué hace cada capa
+## Qué hace cada capa (v1.0)
 
 | Capa | Contenido |
 | --- | --- |
@@ -74,7 +74,7 @@ flowchart LR
 | Base de datos | SQLite con los datos del modelo de datos. |
 | Proceso con agentes | Cuatro roles con traspasos por archivos; herramienta MCP de solo lectura que entrega el requisito; aprobación humana antes del merge. |
 
-## Decisiones de diseño
+## Decisiones de diseño (v1.0)
 
 1. **Reglas primero, IA después:** menos llamadas, más predecible, más barato.
 2. **Jev para decisiones tipadas** (categoría con probabilidad, prioridad de alerta); **LLM local para texto libre** (filtros del asistente y redacción). Cada modelo hace lo que mejor hace, como en el Lab 15.
@@ -83,7 +83,7 @@ flowchart LR
 5. **SQLite y archivo local:** sin servidor externo; la demo y el uso personal corren en la misma máquina.
 6. **PWA:** una sola base de código web que funciona en el celular.
 
-## Integraciones
+## Integraciones (v1.0)
 
 | Integración | Para qué | Claves |
 | --- | --- | --- |
@@ -165,9 +165,9 @@ flowchart LR
 | Requisitos: GitHub Issues e historias de usuario | 22 issues, todos cerrados | Cumplido |
 | Diseño: draw.io o Mermaid, diseño de la API | Mermaid y `docs/specs/api.md` | Cumplido |
 | Código: agente de IA y Git, una rama por historia | Una rama por **bloque** de historias (6 ramas para 19 historias) | Parcial |
-| Pruebas: pytest y gastos etiquetados | pytest (287 pruebas); **el conjunto de gastos etiquetados no se creó**, por eso no se midió la precisión de la categorización | Pendiente |
+| Pruebas: pytest y gastos etiquetados | pytest (290 pruebas); **el conjunto de gastos etiquetados no se creó**, por eso no se midió la precisión de la categorización | Pendiente |
 | Revisión: ruff, bandit y pull request | Pull request y revisión del Revisor; **ruff y bandit no se usaron** | Pendiente |
-| Documentación: Markdown y Swagger | Markdown y Swagger en `/docs` (FastAPI lo genera). La política de seguridad de la app bloqueaba esa página y se corrigió | Cumplido |
+| Documentación: Markdown y Swagger | Markdown y Swagger en `/docs` (FastAPI lo genera). Está apagado por defecto y se activa con `DOCS_API=1`, porque carga scripts de un CDN en el mismo origen que la app | Cumplido |
 | Revisión humana que aprueba, corrige o rechaza | Aprobación de las especificaciones y del primer PR; después, aprobación permanente si CI y revisión estaban en verde | Cumplido con salvedad |
 | GitHub Actions: pruebas y revisiones en cada cambio | Pruebas sí; las revisiones automáticas (ruff, bandit) no | Parcial |
 

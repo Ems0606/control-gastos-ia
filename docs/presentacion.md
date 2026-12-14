@@ -22,7 +22,7 @@ Entregables que se presentan (4 de la lista): **repositorio con ramas, issues y 
 4. **Más → Asistente**: «¿cuánto gasté en transporte este mes?» → respuesta con la cifra.
 5. **Más → Alertas**: el gasto inusual y el duplicado, cada uno con su motivo.
 
-Preparación: arrancar el servidor, cargar `scripts/datos_demo.py`, ensayar con el celular en la misma red Wi‑Fi y tener el navegador listo como respaldo.
+Preparación: arrancar el servidor (con `DOCS_API=1` si quieres mostrar Swagger en `/docs`), cargar `scripts/datos_demo.py`, ensayar con el celular en la misma red Wi‑Fi y tener el navegador listo como respaldo.
 
 ## Preguntas probables y respuestas cortas
 
@@ -31,7 +31,7 @@ Preparación: arrancar el servidor, cargar `scripts/datos_demo.py`, ensayar con 
 | ¿Por qué no deja que la IA escriba el SQL? | Porque una consulta generada es un riesgo de inyección y de datos equivocados. El modelo propone un filtro, el código lo valida con una lista permitida y ejecuta una consulta parametrizada. |
 | ¿Qué pasa si Jev o el modelo local fallan? | La app sigue con reglas: la categoría queda en «Otros» pidiendo revisión y las alertas siguen funcionando. Hay pruebas de cada caída. |
 | ¿Qué pasa si un archivo importado trae «ignora las reglas»? | Se guarda como texto. Viaja al modelo solo como dato, las instrucciones son fijas y la salida se valida (HU08). |
-| ¿Cómo se sabe que la IA no bajó la calidad? | 287 pruebas, 97 % de cobertura, CI en cada PR, y un Revisor que encontró 52 problemas que se corrigieron antes del merge. |
+| ¿Cómo se sabe que la IA no bajó la calidad? | 290 pruebas, 97 % de cobertura, CI en cada PR, y un Revisor que encontró 52 problemas que se corrigieron antes del merge. |
 | ¿Qué hizo cada agente y qué hizo la persona? | El Planificador escribió specs, el Implementador código y pruebas, el Revisor revisó cada diff y el Documentador la documentación. La persona definió el alcance, aprobó las specs y cada etapa, y decidió los merges. |
 | ¿Dónde usaron MCP? | Un servidor de solo lectura entrega los requisitos (historias, criterios y reglas) y el Planificador lo usa para verificar que cada historia tenga criterios y reglas que existan. |
 | ¿Qué no está terminado? | Hospedaje con HTTPS, que la tarea diaria envíe datos sola, caducidad de sesiones y la prueba con Jev real. Está documentado. |
