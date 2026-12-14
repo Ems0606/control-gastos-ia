@@ -80,8 +80,8 @@ scripts/        datos de demostración, trazabilidad y verificación de requisit
 
 ## Documentación
 
-- [Outcome](docs/specs/outcome.md) · [Arquitectura (original y final)](docs/specs/architecture.md) · [Reglas de negocio](docs/specs/business-rules.md)
-- [API](docs/specs/api.md) · [Modelo de datos](docs/specs/data-model.md) · [Historias y criterios](docs/specs/acceptance-criteria.md)
+- [Outcome](docs/specs/outcome.md) · [Arquitectura (la enviada al profesor, la v1.0 y la final, con su comparación)](docs/specs/architecture.md) · [Reglas de negocio](docs/specs/business-rules.md)
+- [API](docs/specs/api.md) (con el servidor en marcha, la documentación interactiva Swagger está en `/docs`) · [Modelo de datos](docs/specs/data-model.md) · [Historias y criterios](docs/specs/acceptance-criteria.md)
 - [AI Development Log](docs/ai-development-log.md) · [Trazabilidad](docs/trazabilidad.md)
 
 ## Cómo se desarrolló (resumen)

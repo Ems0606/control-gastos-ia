@@ -97,3 +97,11 @@ def test_la_moneda_del_usuario_se_usa_en_toda_la_interfaz():  # AC17.2
     js = (WEB / "app.js").read_text(encoding="utf-8")
     assert "currency: estado.moneda" in js and "estado.moneda = yo.moneda" in js
     assert "subAjustes" in js and 'data-form="moneda"' in js
+
+
+def test_la_documentacion_swagger_no_queda_bloqueada_por_la_csp(cliente):
+    for ruta in ("/docs", "/redoc"):
+        r = cliente.get(ruta)
+        assert r.status_code == 200 and "content-security-policy" not in r.headers, ruta
+    assert cliente.get("/openapi.json").json()["info"]["title"] == "Control de gastos con IA"
+    assert "content-security-policy" in cliente.get("/").headers  # la app sí lleva CSP
