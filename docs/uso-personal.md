@@ -4,9 +4,19 @@ Esta guía es para usar la aplicación con tus datos reales. Los datos reales **
 
 ## 1. Arrancarla en tu computadora
 
+Solo en tu computadora (lo más seguro):
+
+```
+.venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Si además quieres abrirla desde el celular:
+
 ```
 .venv\Scripts\python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
+
+> **Advertencia:** con `0.0.0.0` cualquiera que esté en tu misma red Wi‑Fi puede llegar a la aplicación. Como va por HTTP sin cifrar, otra persona de esa red podría capturar tu sesión, y el registro está abierto, así que podría crear su propia cuenta en tu instancia. Úsalo solo en una red privada de tu casa, ciérralo cuando termines y no lo uses en redes públicas.
 
 - En la computadora: http://127.0.0.1:8000
 - En el celular, **con el celular en la misma red Wi‑Fi**: `http://IP-DE-TU-PC:8000` (la IP sale de `ipconfig`, línea «Dirección IPv4»).

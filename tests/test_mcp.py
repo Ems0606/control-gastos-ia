@@ -60,3 +60,17 @@ def test_el_servidor_no_escribe_ni_ejecuta_nada():
     codigo = re.sub(r'""".*?"""', "", fuente, flags=re.S)
     for prohibido in ("write_text", "write_bytes", "open(", "subprocess", "os.system", "unlink", "rmdir", "shutil", "eval(", "exec("):
         assert prohibido not in codigo, prohibido
+
+
+def test_los_identificadores_con_salto_de_linea_se_rechazan():
+    error, _ = llamar("requisito_historia", {"historia": "HU07\n"})
+    assert error
+
+
+def test_la_verificacion_expande_los_rangos_de_reglas():
+    import importlib.util
+    ruta = pathlib.Path(__file__).resolve().parent.parent / "scripts" / "verificar_requisitos_mcp.py"
+    espec = importlib.util.spec_from_file_location("verificar", ruta)
+    mod = importlib.util.module_from_spec(espec)
+    espec.loader.exec_module(mod)
+    assert mod.reglas_citadas("Reglas citadas: RN-40 a RN-44, RN-60") == ["RN-40", "RN-41", "RN-42", "RN-43", "RN-44", "RN-60"]

@@ -31,8 +31,9 @@ def pruebas_por_criterio():
         lineas = texto.splitlines()
         for nodo in ast.walk(ast.parse(texto)):
             if isinstance(nodo, ast.FunctionDef) and nodo.name.startswith("test_"):
-                cuerpo = "\n".join(lineas[nodo.lineno - 1: nodo.end_lineno])
-                previas = lineas[nodo.lineno - 2] if nodo.lineno >= 2 else ""
+                inicio = min([d.lineno for d in nodo.decorator_list] + [nodo.lineno])
+                cuerpo = "\n".join(lineas[inicio - 1: nodo.end_lineno])
+                previas = lineas[inicio - 2] if inicio >= 2 else ""
                 for ac in set(re.findall(r"AC\d+\.\d+", cuerpo + previas)):
                     encontrados.setdefault(ac, set()).add(f"{archivo.name}::{nodo.name}")
     return encontrados
@@ -44,7 +45,7 @@ def main():
     cubiertos = sum(1 for h in hist.values() for ac in h["ac"] if ac in pruebas)
     salida = ["# Trazabilidad: historia → criterio → pruebas", "",
               "Generado por `scripts/trazabilidad.py` a partir de `docs/specs/acceptance-criteria.md` y de los comentarios `ACxx.y` en `tests/`.", "",
-              f"**Criterios de aceptación cubiertos por al menos una prueba: {cubiertos} de {total}.**", ""]
+              f"**Criterios de aceptación con al menos una prueba que los cita: {cubiertos} de {total}.** Citar un criterio no demuestra por sí solo que se verifique bien; por eso cada PR pasó además por la revisión del Revisor.", ""]
     for hu, h in hist.items():
         salida += [f"## {hu}: {h['historia']}", ""]
         salida += ["| Criterio | Pruebas |", "| --- | --- |"]
@@ -53,7 +54,7 @@ def main():
             salida.append(f"| {ac} {texto.strip()} | " + ("<br>".join(f"`{p}`" for p in ps[:4]) + (f"<br>(+{len(ps) - 4} más)" if len(ps) > 4 else "") if ps else "**sin prueba que lo cite**") + " |")
         salida.append("")
     (RAIZ / "docs/trazabilidad.md").write_text("\n".join(salida), encoding="utf-8")
-    print(f"{cubiertos}/{total} criterios con prueba")
+    print(f"{cubiertos}/{total} criterios con al menos una prueba que los cita")
     for hu, h in hist.items():
         for ac in h["ac"]:
             if ac not in pruebas:

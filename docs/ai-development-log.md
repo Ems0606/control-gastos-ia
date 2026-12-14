@@ -40,6 +40,8 @@ El servidor MCP de requisitos (`herramientas/mcp_requisitos.py`, solo lectura) e
 | 2026-12-14 | Revisor | HU15, HU16, HU19 | Revisar el diff del PR #28 | 8 hallazgos: 6 importantes (falta de migración de la base, `hoy?` y `ayer?` no reconocidos con signos de puntuación, `en el mes de noviembre` tomado como este mes, valores no hashables del LLM que causaban error 500, texto del LLM que llegaba a la respuesta, llamada de red con la base bloqueada) y 2 menores | 8 corregidos | Dos de los fallos (texto del LLM en la respuesta y error 500) rompían reglas de seguridad de la propia especificación |
 | 2026-12-14 | Implementador | HU18 | App web instalable para el celular (HTML, CSS y JavaScript sin dependencias) | PWA con 9 pantallas, probada en un navegador con ancho de celular | Aceptado tras revisión | PR #29. La prueba manual encontró que el servicio sin conexión no se registra dentro del navegador de la herramienta; se verificó que `sw.js` se sirve bien y queda pendiente probarlo en un navegador real |
 | 2026-12-14 | Revisor | HU18 | Revisar el diff del PR #29 | 7 hallazgos: 2 importantes (guardar sin cambios movía una subcategoría a una categoría nueva; una respuesta lenta de otra pestaña pisaba la pantalla actual) y 5 menores (caché con errores, mes compartido entre pantallas, foco del modal, falta de CSP, sin pruebas de la lógica de la interfaz) | 7 corregidos | Se verificó en el navegador que ya no se crea la categoría `Metro` de primer nivel |
+| 2026-12-14 | Documentador | Cierre | README, arquitectura final, guía de uso, guion de la presentación, trazabilidad y servidor MCP de requisitos | Documentación completa y 11 pruebas del servidor MCP | Aceptado tras revisión | PR #30 |
+| 2026-12-14 | Revisor | Cierre | Revisar el diff del PR #30 | 7 hallazgos: 2 importantes (se afirmaba «66 de 66 criterios con prueba» cuando solo se comprueba que una prueba los cita; la guía de uso abría el servidor a la red sin advertir el riesgo) y 5 menores | 7 corregidos | El Revisor detectó una afirmación exagerada del propio Documentador |
 
 ## Tiempo: con IA frente a sin IA
 
@@ -54,22 +56,23 @@ Tiempos **medidos** (GitHub, hora UTC del 14 de diciembre de 2026): desde que se
 | #27 | Presupuestos, panel y alertas | 03:49 → 03:52 (3 min) | +698 / −4 |
 | #28 | Asistente, resumen y prioridad de alertas | 03:56 → 03:59 (3 min) | +975 / −9 |
 | #29 | App web para el celular (PWA) | 04:04 → 04:08 (4 min) | +869 / −1 |
+| #30 | Documentación final y servidor MCP | ver GitHub | ver GitHub |
 
 Del primer commit (22:16, hora local) a la integración de la PWA pasaron 52 minutos de reloj. Esa cifra **no incluye** la conversación previa de definición del proyecto, la escritura de la documentación final ni las pruebas manuales.
 
-Tiempo **sin IA** (estimado, no medido): unas 70 horas de trabajo (rango 50 a 90 h) para 2 100 líneas de backend, 620 de interfaz, 1 900 de pruebas, 66 criterios de aceptación con prueba, CI y documentación. Es una estimación de la persona responsable y puede ajustarse; no hay forma de medir lo que no se hizo.
+Tiempo **sin IA** (estimado, no medido): unas 70 horas de trabajo (rango 50 a 90 h) para 2 100 líneas de backend, 620 de interfaz, 1 900 de pruebas, 66 criterios de aceptación con al menos una prueba que los cita, CI y documentación. Es una estimación de la persona responsable y puede ajustarse; no hay forma de medir lo que no se hizo.
 
 ## Intervenciones humanas y correcciones
 
 | Concepto | Cantidad |
 | --- | --- |
-| Hallazgos del Revisor sobre el código (6 PR) | 45 (18 importantes y 27 menores) |
-| Corregidos en el mismo PR | 42 |
-| Pospuestos | 3 (uno se corrigió después en el PR #25; quedan la caducidad de sesiones y el tiempo de respuesta del login) |
+| Hallazgos del Revisor (6 PR de código y el de documentación) | 52 (20 importantes y 32 menores) |
+| Corregidos en el mismo PR | 49 |
+| Pospuestos | 3: caducidad de sesiones y tiempo de respuesta del login (un solo hallazgo, sigue pendiente), el tipo de monto como número decimal (se corrigió después en el PR #25) y el tipo gasto/ingreso al buscar una categoría (sigue pendiente) |
 | Fallos del propio Implementador detectados por sus pruebas antes de la revisión | 4 (un booleano aceptado como monto, tres expectativas de prueba mal escritas) |
 | Respuestas del Planificador corregidas por la persona | 1 (asistente y resumen eran opcionales; ya estaban comprometidos con el profesor) |
 | Decisiones y aprobaciones de la persona | 7: aprobar las especificaciones v1.0, aprobar el PR #24 y los siguientes con CI y revisión en verde, pedir Jev, pedir las funciones de uso personal, decidir que los datos reales no van al repositorio, decidir cómo se etiquetan los commits, aceptar el alcance recortado (hospedaje y envío automático fuera de esta entrega) |
-| Merges | 7, todos con el check de CI en verde |
+| Merges | 8, todos con el check de CI en verde |
 
 ### Qué tipos de error cometió la IA
 

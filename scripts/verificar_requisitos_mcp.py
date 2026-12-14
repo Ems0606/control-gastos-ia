@@ -22,6 +22,14 @@ def texto(resultado) -> str:
     return "\n".join(x.text for x in resultado.content if isinstance(x, TextContent))
 
 
+def reglas_citadas(texto: str) -> list[str]:
+    """Reglas nombradas en el texto, expandiendo rangos como «RN-40 a RN-44»."""
+    ids = set(re.findall(r"RN-\d{2,3}", texto))
+    for a, b in re.findall(r"RN-(\d{2,3}) a RN-(\d{2,3})", texto):
+        ids.update(f"RN-{n:02d}" for n in range(int(a), int(b) + 1))
+    return sorted(ids)
+
+
 async def main() -> int:
     problemas = 0
     async with Client(mcp) as c:
@@ -33,7 +41,7 @@ async def main() -> int:
             criterios = re.findall(r"AC\d+\.\d+|Criterios:", req)
             if not criterios:
                 print(f"  {id_}: sin criterios"); problemas += 1
-            for regla in sorted(set(re.findall(r"RN-\d{2,3}", req))):
+            for regla in reglas_citadas(req):
                 r = await c.call_tool("regla_de_negocio", {"regla": regla})
                 if r.is_error:
                     print(f"  {id_}: la regla {regla} no existe"); problemas += 1

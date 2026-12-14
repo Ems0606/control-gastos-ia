@@ -2,7 +2,7 @@
 
 Generado por `scripts/trazabilidad.py` a partir de `docs/specs/acceptance-criteria.md` y de los comentarios `ACxx.y` en `tests/`.
 
-**Criterios de aceptación cubiertos por al menos una prueba: 66 de 66.**
+**Criterios de aceptación con al menos una prueba que los cita: 66 de 66.** Citar un criterio no demuestra por sí solo que se verifique bien; por eso cada PR pasó además por la revisión del Revisor.
 
 ## HU01: Como usuario, quiero registrarme e iniciar sesión, para que mis datos sean solo míos.
 

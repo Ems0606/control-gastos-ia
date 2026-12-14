@@ -45,7 +45,7 @@ def listar_historias() -> str:
 @mcp.tool()
 def requisito_historia(historia: str) -> str:
     """Devuelve la historia, sus criterios de aceptación y las reglas de negocio citadas. Ejemplo: HU07."""
-    if not ID_HISTORIA.match(historia):
+    if not ID_HISTORIA.fullmatch(historia):
         raise ValueError("Identificador inválido. Use HU01 a HU19 o HP01 a HP03.")
     filas = _filas_de_historias()
     if historia not in filas:
@@ -61,7 +61,7 @@ def requisito_historia(historia: str) -> str:
 @mcp.tool()
 def regla_de_negocio(regla: str) -> str:
     """Devuelve el texto de una regla de negocio. Ejemplo: RN-42."""
-    if not ID_REGLA.match(regla):
+    if not ID_REGLA.fullmatch(regla):
         raise ValueError("Identificador inválido. Use el formato RN-42.")
     for linea in _leer("business-rules.md").splitlines():
         if linea.startswith(f"- **{regla}**"):
