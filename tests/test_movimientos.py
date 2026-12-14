@@ -57,7 +57,7 @@ def test_frase_crea_descripcion_y_monto(cliente, auth, cuenta):
     r = cliente.post("/movimientos/frase", json={"frase": "almuerzo 8.50", "cuenta_id": cuenta}, headers=auth)
     assert r.status_code == 201
     assert r.json()["descripcion"] == "almuerzo" and r.json()["monto"] == 850  # AC04.1
-    assert r.json()["categoria"] == "Otros" and r.json()["requiere_revision"] is True
+    assert r.json()["categoria"] == "Comida" and r.json()["requiere_revision"] is False  # regla general
 
 
 def test_frase_sin_monto_se_rechaza(cliente, auth, cuenta):
