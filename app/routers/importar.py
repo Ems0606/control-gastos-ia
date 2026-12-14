@@ -17,6 +17,6 @@ def importar_archivo(archivo: UploadFile = File(...), usuario=Depends(usuario_ac
     if len(contenido) > MAX_BYTES:
         raise HTTPException(400, "El archivo supera 2 MB")
     try:
-        return importar(db, usuario["id"], contenido, ia.obtener_clasificador())
+        return importar(db, usuario["id"], contenido, ia.obtener_clasificador(), ia.obtener_priorizador())
     except ArchivoInvalido as e:
         raise HTTPException(400, str(e)) from None

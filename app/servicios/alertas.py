@@ -43,14 +43,14 @@ def _duplicado(db, usuario_id: int, m) -> tuple[str, None] | None:
     return None
 
 
-def reevaluar(db, usuario_id: int, movimiento_id: int) -> list[str]:
+def reevaluar(db, usuario_id: int, movimiento_id: int, priorizador=None) -> list[str]:
     """Tras editar un movimiento: quita sus alertas todavía 'nueva' y vuelve a evaluar."""
     db.execute("DELETE FROM alerta WHERE usuario_id = ? AND movimiento_id = ? AND estado = 'nueva'",
                (usuario_id, movimiento_id))
-    return evaluar(db, usuario_id, movimiento_id)
+    return evaluar(db, usuario_id, movimiento_id, priorizador)
 
 
-def evaluar(db, usuario_id: int, movimiento_id: int) -> list[str]:
+def evaluar(db, usuario_id: int, movimiento_id: int, priorizador=None) -> list[str]:
     """Crea las alertas que correspondan a un gasto y devuelve sus tipos."""
     m = db.execute("SELECT * FROM movimiento WHERE id = ? AND usuario_id = ?", (movimiento_id, usuario_id)).fetchone()
     if m is None or m["tipo"] != "gasto" or m["eliminado"]:
@@ -65,4 +65,10 @@ def evaluar(db, usuario_id: int, movimiento_id: int) -> list[str]:
                 (usuario_id, movimiento_id, tipo, motivo, puntaje))
             if cur.rowcount:
                 creadas.append(tipo)
+                if priorizador is not None:
+                    # El texto del movimiento viaja solo como dato (RN-80); la IA solo ordena (RN-93)
+                    p = priorizador.prioridad(f"{tipo}: {m['descripcion']} | monto {m['monto'] / 100:.2f} | {motivo}")
+                    if p is not None:
+                        db.execute("UPDATE alerta SET prioridad = ? WHERE movimiento_id = ? AND tipo = ?",
+                                   (p, movimiento_id, tipo))
     return creadas

@@ -39,6 +39,17 @@ class _ConTope:
         return self._c.clasificar(descripcion, catalogo)
 
 
+class _ConTopePrioridad:
+    def __init__(self, priorizador, tope: int):
+        self._p, self._tope, self.llamadas = priorizador, tope, 0
+
+    def prioridad(self, resumen):
+        if self._p is None or self.llamadas >= self._tope:
+            return None
+        self.llamadas += 1
+        return self._p.prioridad(resumen)
+
+
 def _fecha(texto: str) -> str:
     texto = texto.strip()
     for formato in ("%m/%d/%Y", "%Y-%m-%d"):
@@ -105,12 +116,13 @@ def _huella(usuario_id, base: str, apariciones: dict) -> str:
     return hashlib.sha256(f"{usuario_id}|{base}|{apariciones[base]}".encode()).hexdigest()
 
 
-def importar(db, usuario_id: int, contenido: bytes, clasificador=None) -> dict:
+def importar(db, usuario_id: int, contenido: bytes, clasificador=None, priorizador=None) -> dict:
     filas = leer(contenido)
     resumen = {"importados": 0, "duplicados": 0, "invalidos": [], "cuentas_creadas": []}
     apariciones: dict = {}
     creadas: set = set()
     ia_limitada = _ConTope(clasificador, MAX_LLAMADAS_IA)
+    prioridad_limitada = _ConTopePrioridad(priorizador, MAX_LLAMADAS_IA)
     i = 0
     while i < len(filas):
         linea, f = filas[i]
@@ -190,7 +202,7 @@ def importar(db, usuario_id: int, contenido: bytes, clasificador=None) -> dict:
             "origen_categoria, confianza, requiere_revision) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
             (usuario_id, cuenta_id, categoria_id, fecha, monto, tipo, f["note"], descripcion, h, origen, confianza,
              int(revision))).lastrowid
-        alertas.evaluar(db, usuario_id, nuevo_id)
+        alertas.evaluar(db, usuario_id, nuevo_id, prioridad_limitada)
         resumen["importados"] += 1
     db.commit()
     resumen["cuentas_creadas"] = sorted(creadas)

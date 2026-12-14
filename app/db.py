@@ -95,6 +95,7 @@ CREATE TABLE IF NOT EXISTS alerta (
     motivo TEXT NOT NULL,
     puntaje REAL,
     estado TEXT NOT NULL DEFAULT 'nueva' CHECK (estado IN ('nueva','vista','descartada')),
+    prioridad REAL,
     UNIQUE (movimiento_id, tipo)
 );
 """
