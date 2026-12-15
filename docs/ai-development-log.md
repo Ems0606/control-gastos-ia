@@ -44,6 +44,8 @@ El servidor MCP de requisitos (`herramientas/mcp_requisitos.py`, solo lectura) e
 | 2026-12-14 | Revisor | Cierre | Revisar el diff del PR #30 | 7 hallazgos: 2 importantes (se afirmaba «66 de 66 criterios con prueba» cuando solo se comprueba que una prueba los cita; la guía de uso abría el servidor a la red sin advertir el riesgo) y 5 menores | 7 corregidos | El Revisor detectó una afirmación exagerada del propio Documentador |
 | 2026-12-14 | Documentador | Cierre | Comparar el diagrama enviado al profesor con lo construido | El diagrama que la IA había llamado «original» era uno propio; al recibir el enviado se comparó y se encontró que faltaban ruff, bandit, los gastos etiquetados, tool calling y SQLAlchemy, y que la política de seguridad bloqueaba Swagger | Corregido y documentado | PR #31. Los pendientes quedaron como issues #32 a #34 |
 | 2026-12-14 | Revisor | Cierre | Revisar el diff del PR #31 | 5 hallazgos: 1 importante (Swagger sin CSP cargaba scripts de un CDN en el mismo origen que la app) y 4 menores | 5 corregidos | Swagger quedó apagado por defecto y se activa con `DOCS_API=1` |
+| 2026-12-14 | Implementador | HP04 | Agregar ruff y bandit a la revisión y al CI | Configuración de ruff, ruff y bandit en el CI, 90 avisos de ruff con la configuración por defecto (39 con la elegida) corregidos, 4 avisos B608 de bandit justificados y un `assert` reemplazado | Aceptado tras revisión | PR #35. Cierra el issue #32 |
+| 2026-12-14 | Revisor | HP04 | Revisar el diff del PR #35 | 5 hallazgos: 1 importante (ruff y bandit sin versión fija podían romper el CI en cualquier momento) y 4 menores | 5 corregidos | Se agregaron pruebas que ejecutan ruff y bandit y una prueba de inyección que respalda las exclusiones B608 |
 
 ## Tiempo: con IA frente a sin IA
 
@@ -68,13 +70,13 @@ Tiempo **sin IA** (estimado, no medido): unas 70 horas de trabajo (rango 50 a 90
 
 | Concepto | Cantidad |
 | --- | --- |
-| Hallazgos del Revisor (PRs de código y de documentación) | 57 (21 importantes y 36 menores) |
-| Corregidos en el mismo PR | 54 |
+| Hallazgos del Revisor (PRs de código y de documentación) | 62 (22 importantes y 40 menores) |
+| Corregidos en el mismo PR | 59 |
 | Pospuestos | 3: caducidad de sesiones y tiempo de respuesta del login (un solo hallazgo, sigue pendiente), el tipo de monto como número decimal (se corrigió después en el PR #25) y el tipo gasto/ingreso al buscar una categoría (sigue pendiente) |
 | Fallos del propio Implementador detectados por sus pruebas antes de la revisión | 4 (un booleano aceptado como monto, tres expectativas de prueba mal escritas) |
 | Respuestas del Planificador corregidas por la persona | 1 (asistente y resumen eran opcionales; ya estaban comprometidos con el profesor) |
 | Decisiones y aprobaciones de la persona | 7: aprobar las especificaciones v1.0, aprobar el PR #24 y los siguientes con CI y revisión en verde, pedir Jev, pedir las funciones de uso personal, decidir que los datos reales no van al repositorio, decidir cómo se etiquetan los commits, aceptar el alcance recortado (hospedaje y envío automático fuera de esta entrega) |
-| Merges | 9, todos con el check de CI en verde |
+| Merges | 10, todos con el check de CI en verde |
 
 ### Qué tipos de error cometió la IA
 

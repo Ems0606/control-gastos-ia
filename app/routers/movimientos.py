@@ -258,6 +258,7 @@ def transferir(t: TransferenciaNueva, usuario=Depends(usuario_actual), db=Depend
     ).lastrowid
     db.execute("UPDATE movimiento SET grupo_transferencia = ? WHERE id = ?", (sal, sal))
     db.commit()
+
     def cargar(movimiento_id: int):
         return mov.salida(db, db.execute("SELECT * FROM movimiento WHERE id = ?", (movimiento_id,)).fetchone())
 

@@ -1,4 +1,9 @@
+import importlib.util
 import pathlib
+import subprocess
+import sys
+
+import pytest
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 CI = (RAIZ / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
@@ -29,3 +34,24 @@ def test_las_exclusiones_de_bandit_tienen_justificacion():
     for archivo in (RAIZ / "app").rglob("*.py"):
         if archivo.name != "panel.py":
             assert "nosec" not in archivo.read_text(encoding="utf-8"), archivo
+
+
+def test_las_versiones_de_las_herramientas_de_revision_estan_fijas():
+    dev = (RAIZ / "requirements-dev.txt").read_text(encoding="utf-8")
+    assert "ruff==" in dev and "bandit==" in dev and ">=" not in dev
+
+
+def _ejecutar(*args):
+    return subprocess.run([sys.executable, "-m", *args], cwd=RAIZ, capture_output=True, text=True, timeout=120, check=False)
+
+
+@pytest.mark.skipif(importlib.util.find_spec("ruff") is None, reason="ruff no está instalado")
+def test_ruff_no_reporta_problemas():
+    r = _ejecutar("ruff", "check", ".")
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
+@pytest.mark.skipif(importlib.util.find_spec("bandit") is None, reason="bandit no está instalado")
+def test_bandit_no_reporta_problemas():
+    r = _ejecutar("bandit", "-r", "app", "herramientas", "scripts", "-q")
+    assert r.returncode == 0, r.stdout + r.stderr
