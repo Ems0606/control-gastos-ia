@@ -146,7 +146,7 @@ def exportar(desde: str | None = None, hasta: str | None = None, usuario=Depends
     # BOM para que Excel lea bien los acentos; la importación lo acepta (utf-8-sig).
     contenido = "\ufeff" + exportador.exportar(db, usuario["id"], desde, hasta)
     return Response(contenido.encode("utf-8"), media_type="text/csv; charset=utf-8",
-                    headers={"Content-Disposition": 'attachment; filename="movimientos.csv"'})
+                    headers={"Content-Disposition": 'attachment; filename="movimientos.csv"', "Cache-Control": "no-store"})
 
 
 @router.get("/movimientos")

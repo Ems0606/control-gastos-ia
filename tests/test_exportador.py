@@ -66,7 +66,8 @@ def test_solo_incluye_movimientos_del_usuario_y_no_eliminados(cliente, auth, dat
 
 def test_el_rango_incluye_los_extremos(cliente, auth, datos):
     r = cliente.get("/movimientos/exportar?desde=2026-12-05&hasta=2026-12-06", headers=auth)
-    assert [f[7] for f in leer(r)[1:]][:1] == ["Sueldo"] and len(leer(r)) == 4  # sueldo + par de transferencia
+    assert [f[6] for f in leer(r)[1:]] == ["Income", "Transfer-Out", "Transfer-In"]  # sueldo + par de transferencia
+    assert "Almuerzo" not in r.text
     assert len(leer(cliente.get("/movimientos/exportar?desde=2027-01-01", headers=auth))) == 1  # solo el encabezado
 
 
@@ -103,3 +104,14 @@ def test_fechas_invalidas_o_rango_invertido_dan_400(cliente, auth, consulta):
 
 def test_exportar_exige_sesion(cliente):
     assert cliente.get("/movimientos/exportar").status_code == 401
+
+
+def test_los_nombres_neutralizados_vuelven_a_su_texto_original_al_importar(cliente, auth):
+    c = cuenta(cliente, auth, "-Ahorro")
+    gasto(cliente, auth, c, "=Pago", 4, "2026-12-02", nota="@nota")
+    exportado = cliente.get("/movimientos/exportar", headers=auth)
+    assert leer(exportado)[1][1] == "'-Ahorro" and exportado.headers["cache-control"] == "no-store"
+    otro = crear_usuario(cliente, "beto@ejemplo.com")
+    assert cliente.post("/importar", files={"archivo": ("m.csv", io.BytesIO(exportado.content))}, headers=otro).json()["importados"] == 1
+    assert [x["nombre"] for x in cliente.get("/cuentas", headers=otro).json()] == ["-Ahorro"]
+    assert leer(cliente.get("/movimientos/exportar", headers=otro)) == leer(exportado)
