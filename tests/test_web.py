@@ -1,4 +1,3 @@
-import json
 import pathlib
 import re
 
@@ -63,6 +62,7 @@ def test_la_app_tiene_todas_las_vistas_del_alcance():
 def test_el_javascript_tiene_sintaxis_valida():
     import shutil
     import subprocess
+
     import pytest
     node = shutil.which("node")
     if node is None:
@@ -107,6 +107,7 @@ def test_la_documentacion_interactiva_esta_apagada_por_defecto(cliente):
 
 def test_la_documentacion_se_activa_solo_a_pedido(db):
     from fastapi.testclient import TestClient
+
     from app.deps import get_db
     from app.main import crear_app
     activa = crear_app(docs=True)

@@ -96,7 +96,7 @@ def test_sin_clave_no_hay_clasificador(monkeypatch):
 # ---- categorizar (RN-50 a RN-54) ----
 def test_regla_general_no_llama_a_la_ia(db, usuario):
     falso = Falso(("Comida", 1.0))
-    cid, origen, conf, rev = cat.categorizar(db, usuario, "Supermercado Central", falso)
+    cid, origen, _conf, rev = cat.categorizar(db, usuario, "Supermercado Central", falso)
     assert nombre(db, cid) == "Supermercado" and origen == "regla" and not rev
     assert falso.llamadas == []  # AC09.1
 
@@ -114,17 +114,17 @@ def test_ia_con_confianza_alta_asigna_categoria(db, usuario):
 
 @pytest.mark.parametrize("resultado", [("Comida", 0.69), ("Otros", 0.99)])
 def test_confianza_baja_o_otros_queda_en_revision(db, usuario, resultado):
-    cid, origen, conf, rev = cat.categorizar(db, usuario, "Duran Coffee", Falso(resultado))
+    cid, _origen, _conf, rev = cat.categorizar(db, usuario, "Duran Coffee", Falso(resultado))
     assert nombre(db, cid) == "Otros" and rev is True  # AC09.2
 
 
 def test_ia_que_falla_deja_otros_con_revision(db, usuario):
-    cid, origen, conf, rev = cat.categorizar(db, usuario, "Duran Coffee", Falso(None))
+    cid, _origen, _conf, rev = cat.categorizar(db, usuario, "Duran Coffee", Falso(None))
     assert nombre(db, cid) == "Otros" and rev is True  # AC09.2
 
 
 def test_sin_ia_sigue_funcionando(db, usuario):
-    cid, origen, conf, rev = cat.categorizar(db, usuario, "Duran Coffee", None)
+    cid, _origen, _conf, rev = cat.categorizar(db, usuario, "Duran Coffee", None)
     assert nombre(db, cid) == "Otros" and rev is True  # AC09.3
 
 

@@ -134,7 +134,7 @@ def test_descripcion_maliciosa_se_guarda_como_texto(cliente, auth):
     subir(cliente, auth, ENCABEZADO + fila(desc="Cafe") + fila(nota=HOSTIL, desc=HOSTIL, cat=""))
     ms = movs(cliente, auth)
     assert len(ms) == 2  # no borró nada ni creó nada extra  (AC08.1)
-    hostil = [m for m in ms if m["descripcion"] == HOSTIL][0]
+    hostil = next(m for m in ms if m["descripcion"] == HOSTIL)
     assert hostil["categoria"] == "Otros" and hostil["requiere_revision"] is True  # AC08.2
     assert hostil["monto"] == 350
 

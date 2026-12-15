@@ -22,7 +22,8 @@ def main(c=None):
         print("La cuenta demo ya tiene datos; no se carga nada más.")
         return
     cuentas = {n: c.post("/cuentas", json={"nombre": n, "tipo": t, "saldo_inicial": s}).json()["id"]
-               for n, t, s in [("Efectivo", "efectivo", 40), ("Débito", "debito", 600), ("Ahorros", "ahorro", 1500), ("Visa", "credito", 0)]}
+               for n, t, s in [
+                   ("Efectivo", "efectivo", 40), ("Débito", "debito", 600), ("Ahorros", "ahorro", 1500), ("Visa", "credito", 0)]}
     hoy = date.today()
     mes0 = hoy.replace(day=1)
 
@@ -37,15 +38,19 @@ def main(c=None):
         if cat:
             body["categoria"] = cat
         r = c.post("/movimientos", json=body)
-        assert r.status_code == 201, r.text
+        if r.status_code != 201:
+            raise RuntimeError(f"No se pudo cargar «{desc}»: {r.status_code} {r.text}")
         return r.json()
 
     for k in (2, 1, 0):  # tres meses
         mov("Débito", 1200, dia(k, 1), "Sueldo", "Ingresos", tipo="ingreso")
         mov("Débito", 300, dia(k, 2), "Renta", "Hogar")
-        for i, (d, monto, desc) in enumerate([(3, 28, "Supermercado Central"), (8, 31, "Supermercado Central"), (14, 26, "Supermercado Central"),
-                                              (4, 9, "Almuerzo"), (6, 11, "Cena"), (9, 10, "Desayuno"), (12, 12, "Almuerzo"), (15, 9, "Almuerzo"),
-                                              (5, 3, "Metro"), (10, 3, "Metro"), (16, 6, "Taxi"), (7, 12, "Cine")]):
+        gastos_del_mes = [
+            (3, 28, "Supermercado Central"), (8, 31, "Supermercado Central"), (14, 26, "Supermercado Central"),
+            (4, 9, "Almuerzo"), (6, 11, "Cena"), (9, 10, "Desayuno"), (12, 12, "Almuerzo"), (15, 9, "Almuerzo"),
+            (5, 3, "Metro"), (10, 3, "Metro"), (16, 6, "Taxi"), (7, 12, "Cine"),
+        ]
+        for d, monto, desc in gastos_del_mes:
             if k == 0 and d > hoy.day:
                 continue
             mov("Visa" if monto > 20 else "Efectivo", monto, dia(k, d), desc)
@@ -57,7 +62,8 @@ def main(c=None):
     mov("Efectivo", 6, dia(0, 1), "Suscripción música")
     mov("Efectivo", 6, dia(0, 1), "Suscripción música")
     # pago parcial de la tarjeta
-    c.post("/transferencias", json={"origen_id": cuentas["Débito"], "destino_id": cuentas["Visa"], "monto": 100, "fecha": dia(0, 1), "nota": "Pago de tarjeta"})
+    c.post("/transferencias", json={"origen_id": cuentas["Débito"], "destino_id": cuentas["Visa"], "monto": 100,
+                                    "fecha": dia(0, 1), "nota": "Pago de tarjeta"})
     mes = hoy.strftime("%Y-%m")
     for cat, lim in [("Comida", 150), ("Hogar", 320), ("Transporte", 40), ("Supermercado", 90)]:
         c.put("/presupuestos", json={"categoria": cat, "mes": mes, "limite": lim})

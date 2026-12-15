@@ -3,6 +3,7 @@ from fastapi import Depends, Header, HTTPException
 
 from app.db import conectar
 
+
 def get_db():
     """Una conexión por petición (evita compartir una conexión entre hilos)."""
     con = conectar()

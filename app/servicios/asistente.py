@@ -43,7 +43,7 @@ def sin_acentos(texto: str) -> str:
 # ------------------------------------------------------------------ interpretación por reglas
 def _periodo(q: str, hoy: date) -> tuple[date, date, str] | None:
     if "mes pasado" in q or "mes anterior" in q or "ultimo mes" in q:
-        d1, d2 = rango_mes((hoy.replace(day=1) - timedelta(days=1)))
+        d1, d2 = rango_mes(hoy.replace(day=1) - timedelta(days=1))
         return d1, d2, "el mes pasado"
     for nombre, n in MESES.items():  # un mes por nombre gana a las frases genéricas ("en el mes de noviembre")
         if re.search(rf"\b{nombre}\b", q):

@@ -19,6 +19,7 @@ def test_ruta_inexistente_usa_formato_detalle():
 
 def test_categorias_sin_padre_no_se_duplican(db):
     import sqlite3
+
     import pytest
     db.execute("INSERT INTO usuario (correo, hash_contrasena) VALUES ('a@b.com', 'x')")
     db.execute("INSERT INTO categoria (usuario_id, nombre) VALUES (1, 'Comida')")

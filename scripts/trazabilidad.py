@@ -44,18 +44,25 @@ def main():
     total = sum(len(h["ac"]) for h in hist.values())
     cubiertos = sum(1 for h in hist.values() for ac in h["ac"] if ac in pruebas)
     salida = ["# Trazabilidad: historia → criterio → pruebas", "",
-              "Generado por `scripts/trazabilidad.py` a partir de `docs/specs/acceptance-criteria.md` y de los comentarios `ACxx.y` en `tests/`.", "",
-              f"**Criterios de aceptación con al menos una prueba que los cita: {cubiertos} de {total}.** Citar un criterio no demuestra por sí solo que se verifique bien; por eso cada PR pasó además por la revisión del Revisor.", ""]
+              "Generado por `scripts/trazabilidad.py` a partir de `docs/specs/acceptance-criteria.md` "
+              "y de los comentarios `ACxx.y` en `tests/`.", "",
+              f"**Criterios de aceptación con al menos una prueba que los cita: {cubiertos} de {total}.** "
+              "Citar un criterio no demuestra por sí solo que se verifique bien; "
+              "por eso cada PR pasó además por la revisión del Revisor.", ""]
     for hu, h in hist.items():
         salida += [f"## {hu}: {h['historia']}", ""]
         salida += ["| Criterio | Pruebas |", "| --- | --- |"]
         for ac, texto in h["ac"].items():
             ps = sorted(pruebas.get(ac, []))
-            salida.append(f"| {ac} {texto.strip()} | " + ("<br>".join(f"`{p}`" for p in ps[:4]) + (f"<br>(+{len(ps) - 4} más)" if len(ps) > 4 else "") if ps else "**sin prueba que lo cite**") + " |")
+            if ps:
+                celda = "<br>".join(f"`{p}`" for p in ps[:4]) + (f"<br>(+{len(ps) - 4} más)" if len(ps) > 4 else "")
+            else:
+                celda = "**sin prueba que lo cite**"
+            salida.append(f"| {ac} {texto.strip()} | {celda} |")
         salida.append("")
     (RAIZ / "docs/trazabilidad.md").write_text("\n".join(salida), encoding="utf-8")
     print(f"{cubiertos}/{total} criterios con al menos una prueba que los cita")
-    for hu, h in hist.items():
+    for h in hist.values():
         for ac in h["ac"]:
             if ac not in pruebas:
                 print("  sin prueba:", ac)

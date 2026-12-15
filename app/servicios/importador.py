@@ -8,7 +8,7 @@ import csv
 import hashlib
 import io
 import re
-from datetime import date, datetime
+from datetime import datetime
 
 from app.dinero import MontoInvalido, a_centavos
 from app.servicios import alertas

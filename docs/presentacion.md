@@ -31,7 +31,7 @@ Preparación: arrancar el servidor (con `DOCS_API=1` si quieres mostrar Swagger 
 | ¿Por qué no deja que la IA escriba el SQL? | Porque una consulta generada es un riesgo de inyección y de datos equivocados. El modelo propone un filtro, el código lo valida con una lista permitida y ejecuta una consulta parametrizada. |
 | ¿Qué pasa si Jev o el modelo local fallan? | La app sigue con reglas: la categoría queda en «Otros» pidiendo revisión y las alertas siguen funcionando. Hay pruebas de cada caída. |
 | ¿Qué pasa si un archivo importado trae «ignora las reglas»? | Se guarda como texto. Viaja al modelo solo como dato, las instrucciones son fijas y la salida se valida (HU08). |
-| ¿Cómo se sabe que la IA no bajó la calidad? | 290 pruebas, 97 % de cobertura, CI en cada PR, y un Revisor que encontró 57 problemas que se corrigieron antes del merge. |
+| ¿Cómo se sabe que la IA no bajó la calidad? | 294 pruebas, 97 % de cobertura, ruff y bandit en cada PR, CI en cada PR, y un Revisor que encontró 57 problemas que se corrigieron antes del merge. |
 | ¿Qué hizo cada agente y qué hizo la persona? | El Planificador escribió specs, el Implementador código y pruebas, el Revisor revisó cada diff y el Documentador la documentación. La persona definió el alcance, aprobó las specs y cada etapa, y decidió los merges. |
 | ¿Dónde usaron MCP? | Un servidor de solo lectura entrega los requisitos (historias, criterios y reglas) y el Planificador lo usa para verificar que cada historia tenga criterios y reglas que existan. |
 | ¿Qué no está terminado? | Hospedaje con HTTPS, que la tarea diaria envíe datos sola, caducidad de sesiones y la prueba con Jev real. Está documentado. |

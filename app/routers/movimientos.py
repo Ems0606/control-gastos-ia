@@ -6,9 +6,8 @@ from pydantic import BaseModel, StrictBool, StrictInt
 
 from app.deps import get_db, usuario_actual
 from app.dinero import Monto, MontoInvalido, a_centavos
-from app.servicios import alertas
+from app.servicios import alertas, ia
 from app.servicios import categorizacion as cat
-from app.servicios import ia
 from app.servicios import movimientos as mov
 
 router = APIRouter(tags=["movimientos"])
@@ -259,8 +258,10 @@ def transferir(t: TransferenciaNueva, usuario=Depends(usuario_actual), db=Depend
     ).lastrowid
     db.execute("UPDATE movimiento SET grupo_transferencia = ? WHERE id = ?", (sal, sal))
     db.commit()
-    g = lambda i: mov.salida(db, db.execute("SELECT * FROM movimiento WHERE id = ?", (i,)).fetchone())
-    return {"grupo": sal, "salida": g(sal), "entrada": g(ent)}
+    def cargar(movimiento_id: int):
+        return mov.salida(db, db.execute("SELECT * FROM movimiento WHERE id = ?", (movimiento_id,)).fetchone())
+
+    return {"grupo": sal, "salida": cargar(sal), "entrada": cargar(ent)}
 
 
 @router.post("/movimientos/{movimiento_id}/reembolsos", status_code=201)

@@ -7,7 +7,7 @@ Aplicación web de control de gastos personales con IA, desarrollada con agentes
 
 | | |
 | --- | --- |
-| Pruebas | 290 automatizadas, cobertura 97 %, 66 de 66 criterios de aceptación con al menos una prueba que los cita ([trazabilidad](docs/trazabilidad.md)) |
+| Pruebas | 294 automatizadas, cobertura 97 %, 66 de 66 criterios de aceptación con al menos una prueba que los cita ([trazabilidad](docs/trazabilidad.md)) |
 | Historias | 19 de usuario y 3 del proceso, todas cerradas con su PR ([issues](https://github.com/Ems0606/control-gastos-ia/issues?q=is%3Aissue)) |
 | Proceso | 9 Pull Requests con CI; los 8 de código y documentación pasaron por la revisión del rol Revisor antes del merge, y el de especificaciones lo aprobó la persona |
 | IA en la app | Jev (decisiones tipadas con probabilidad) y Ollama local (filtros y redacción) |
@@ -60,11 +60,14 @@ Las claves nunca se guardan en el repositorio. Todos los datos versionados son s
 ## Pruebas
 
 ```
+python -m pip install -r requirements-dev.txt
+python -m ruff check .
+python -m bandit -r app herramientas scripts -q
 python -m pytest -q --cov=app
 python scripts/trazabilidad.py
 ```
 
-CI (GitHub Actions) corre las pruebas en cada Pull Request; tras el merge a `main` genera el artefacto `paquete-control-gastos` (empaquetar no es desplegar).
+CI (GitHub Actions) corre ruff (estilo y errores sencillos), bandit (seguridad) y las pruebas en cada Pull Request; tras el merge a `main` genera el artefacto `paquete-control-gastos` (empaquetar no es desplegar).
 
 ## Estructura
 
