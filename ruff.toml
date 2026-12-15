@@ -1,0 +1,18 @@
+# Revisión automática de estilo y errores sencillos (etapa «Revisión» del diagrama de arquitectura).
+line-length = 140
+target-version = "py312"
+extend-exclude = [".venv", "data"]
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "RUF"]
+ignore = [
+    "RUF001", "RUF002", "RUF003",  # el texto está en español: acentos y signos propios del idioma
+]
+
+[lint.flake8-bugbear]
+# En FastAPI es normal llamar Depends(), Query() y File() en los valores por defecto de los parámetros.
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.File"]
+
+[lint.per-file-ignores]
+# Las pruebas llevan datos largos en una sola línea (textos de ejemplo, archivos de muestra).
+"tests/*" = ["E501"]

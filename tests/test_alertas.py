@@ -289,6 +289,7 @@ def test_la_prioridad_se_pide_despues_de_confirmar_las_alertas(cliente, auth, cu
 
 def test_base_antigua_sin_columna_prioridad_se_migra(tmp_path):
     import sqlite3
+
     from app.db import conectar
     ruta = str(tmp_path / "vieja.db")
     viejo = sqlite3.connect(ruta)

@@ -13,7 +13,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install -r requirements.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Revisión de estilo y errores sencillos (ruff)
+        run: python -m ruff check .
+      - name: Revisión de seguridad (bandit)
+        run: python -m bandit -r app herramientas scripts -q
       - run: python -m pytest --cov=app --cov-report=term-missing -q
   delivery:
     needs: test

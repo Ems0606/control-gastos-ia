@@ -40,11 +40,13 @@ async def main() -> int:
             req = texto(await c.call_tool("requisito_historia", {"historia": id_}))
             criterios = re.findall(r"AC\d+\.\d+|Criterios:", req)
             if not criterios:
-                print(f"  {id_}: sin criterios"); problemas += 1
+                print(f"  {id_}: sin criterios")
+                problemas += 1
             for regla in reglas_citadas(req):
                 r = await c.call_tool("regla_de_negocio", {"regla": regla})
                 if r.is_error:
-                    print(f"  {id_}: la regla {regla} no existe"); problemas += 1
+                    print(f"  {id_}: la regla {regla} no existe")
+                    problemas += 1
             print(f"  {id_}: OK ({len(criterios)} criterios)")
     print("Sin problemas" if not problemas else f"{problemas} problema(s)")
     return 1 if problemas else 0

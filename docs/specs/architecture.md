@@ -165,11 +165,11 @@ flowchart LR
 | Requisitos: GitHub Issues e historias de usuario | 22 issues, todos cerrados | Cumplido |
 | Diseño: draw.io o Mermaid, diseño de la API | Mermaid y `docs/specs/api.md` | Cumplido |
 | Código: agente de IA y Git, una rama por historia | Una rama por **bloque** de historias (6 ramas para 19 historias) | Parcial |
-| Pruebas: pytest y gastos etiquetados | pytest (290 pruebas); **el conjunto de gastos etiquetados no se creó**, por eso no se midió la precisión de la categorización | Pendiente |
-| Revisión: ruff, bandit y pull request | Pull request y revisión del Revisor; **ruff y bandit no se usaron** | Pendiente |
+| Pruebas: pytest y gastos etiquetados | pytest (302 pruebas); **el conjunto de gastos etiquetados no se creó**, por eso no se midió la precisión de la categorización | Pendiente |
+| Revisión: ruff, bandit y pull request | Pull request y revisión del Revisor; **ruff y bandit corren en cada pull request** (`ruff.toml`, `requirements-dev.txt`). Bandit no reporta problemas; 4 consultas SQL del panel llevan una exclusión justificada | Cumplido |
 | Documentación: Markdown y Swagger | Markdown y Swagger en `/docs` (FastAPI lo genera). Está apagado por defecto y se activa con `DOCS_API=1`, porque carga scripts de un CDN en el mismo origen que la app | Cumplido |
 | Revisión humana que aprueba, corrige o rechaza | Aprobación de las especificaciones y del primer PR; después, aprobación permanente si CI y revisión estaban en verde | Cumplido con salvedad |
-| GitHub Actions: pruebas y revisiones en cada cambio | Pruebas sí; las revisiones automáticas (ruff, bandit) no | Parcial |
+| GitHub Actions: pruebas y revisiones en cada cambio | Ruff, bandit y pruebas en cada pull request; el artefacto se genera solo si todo pasa | Cumplido |
 
 ## Cambios respecto a la especificación v1.0
 

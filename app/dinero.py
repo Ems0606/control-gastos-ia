@@ -1,11 +1,10 @@
 """Conversión de montos a centavos enteros (RN-01, RN-02)."""
 from decimal import Decimal, InvalidOperation
-from typing import Union
 
 from pydantic import StrictFloat, StrictInt, StrictStr
 
 # Tipo de entrada para montos: un booleano nunca es un monto (se rechaza con 422).
-Monto = Union[StrictInt, StrictFloat, StrictStr]
+Monto = StrictInt | StrictFloat | StrictStr
 
 
 class MontoInvalido(ValueError):

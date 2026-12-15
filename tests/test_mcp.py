@@ -6,10 +6,10 @@ import pytest
 
 pytest.importorskip("mcp")
 
-from mcp import Client  # noqa: E402
-from mcp.types import TextContent  # noqa: E402
+from mcp import Client
+from mcp.types import TextContent
 
-from herramientas.mcp_requisitos import mcp  # noqa: E402
+from herramientas.mcp_requisitos import mcp
 
 
 def llamar(nombre, argumentos=None):
