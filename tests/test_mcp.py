@@ -29,7 +29,7 @@ def test_el_servidor_solo_expone_herramientas_de_lectura():
 
 def test_listar_historias():
     error, texto = llamar("listar_historias")
-    assert not error and len(texto.splitlines()) == 24 and "HU07" in texto and "HU20" in texto and "HP01" in texto
+    assert not error and len(texto.splitlines()) == 25 and "HU07" in texto and "HU20" in texto and "HP01" in texto
 
 
 def test_requisito_de_una_historia_incluye_criterios_y_reglas():

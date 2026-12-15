@@ -1,5 +1,5 @@
 /* Servicio sin conexión: guarda la "carcasa" de la app. Los datos (API) nunca se guardan en caché. */
-const VERSION = "gastos-v2";
+const VERSION = "gastos-v3";
 const CARCASA = ["/", "/index.html", "/styles.css", "/app.js", "/utiles.js", "/manifest.webmanifest", "/iconos/icono-192.png", "/iconos/icono-512.png"];
 
 self.addEventListener("install", (e) => {

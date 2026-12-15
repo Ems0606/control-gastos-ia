@@ -133,3 +133,32 @@ def test_la_variable_de_entorno_activa_la_documentacion(monkeypatch):
 def test_el_chat_muestra_una_burbuja_de_espera_mientras_responde_el_modelo():
     js = (WEB / "app.js").read_text(encoding="utf-8")
     assert "Pensando…" in js and "estado.chat[espera] =" in js
+
+
+def test_la_interfaz_usa_iconos_propios_y_ya_no_emojis_en_la_navegacion():
+    js = (WEB / "app.js").read_text(encoding="utf-8")
+    assert "const ICONOS = {" in js and "function icono(" in js
+    for emoji in ("🏠", "🧾", "💳", "📊", "⚠️", "🎯", "🤝", "💬", "📝", "⬆️", "⚙️"):
+        assert emoji not in js, emoji
+
+
+def test_el_estado_de_un_presupuesto_se_dice_con_texto_y_no_solo_con_color():
+    js = (WEB / "app.js").read_text(encoding="utf-8")
+    for texto in ('"Superado"', '"Cerca del límite"', '"En orden"'):
+        assert texto in js
+    assert 'aria-pressed="${estado.periodo' in js and 'aria-current="page"' in js
+
+
+def test_cambiar_de_pantalla_vuelve_arriba_y_las_sugerencias_del_asistente_existen():
+    js = (WEB / "app.js").read_text(encoding="utf-8")
+    assert js.count("window.scrollTo(0, 0)") >= 2 and "sugerencia(el)" in js and 'data-accion="sugerencia"' in js
+
+
+def test_los_estilos_respetan_movimiento_reducido_y_no_cargan_recursos_externos():
+    css = (WEB / "styles.css").read_text(encoding="utf-8")
+    assert "prefers-reduced-motion" in css and ":focus-visible" in css and "prefers-color-scheme: dark" in css
+    assert "http://" not in css and "https://" not in css and "@import" not in css and "@font-face" not in css
+
+
+def test_el_servicio_sin_conexion_cambio_de_version_para_no_servir_estilos_viejos(cliente):
+    assert 'const VERSION = "gastos-v3"' in cliente.get("/sw.js").text

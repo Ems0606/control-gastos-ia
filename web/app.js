@@ -75,12 +75,49 @@ function datalistCategorias() {
   return `<datalist id="cats">${nombres.map((n) => `<option value="${h(n)}">`).join("")}</datalist>`;
 }
 
+// ---------------------------------------------------------------- iconos y detalles visuales
+/* Iconos de trazo en línea (mismo estilo en toda la app). Son texto fijo del programa, no del usuario. */
+const ICONOS = {
+  inicio: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/>',
+  movs: '<path d="M8.5 6h11.5M8.5 12h11.5M8.5 18h11.5"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
+  cuentas: '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.5h18"/><path d="M7 15.5h3"/>',
+  panel: '<path d="M5 20v-8M12 20V5M19 20v-5"/>',
+  mas: '<circle cx="5.5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18.5" cy="12" r="1.5"/>',
+  presupuestos: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',
+  alertas: '<path d="M6 17v-6a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21.5h4"/>',
+  cobrar: '<path d="M12 4v11m0 0-4-4m4 4 4-4"/><path d="M4.5 20h15"/>',
+  asistente: '<path d="M4 5h16v11H9.5L4 20.5z"/>',
+  resumen: '<path d="M6 3.5h8.5L18 7v13.5H6z"/><path d="M9 12h6M9 16h6"/>',
+  importar: '<path d="M12 16V4.5m0 0L8 8.5m4-4 4 4"/><path d="M4.5 20h15"/>',
+  ajustes: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+  flecha: '<path d="m9 6 6 6-6 6"/>',
+  ritmo: '<path d="M3.5 17 9 11.5l3.5 3.5 8-8"/><path d="M15.5 7h5v5"/>',
+  transferencia: '<path d="M5 8h13m0 0-3-3m3 3-3 3"/><path d="M19 16H6m0 0 3-3m-3 3 3 3"/>',
+};
+function icono(nombre, clase = "") {
+  return `<svg class="${clase}" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONOS[nombre] || ""}</svg>`;
+}
+function tono(nombre) { let x = 0; for (const ch of String(nombre || "")) x = (x * 31 + ch.charCodeAt(0)) % 360; return x; }
+function avatar(nombre, tipo) {
+  if (tipo && tipo.startsWith("transferencia")) return `<span class="avatar" style="--t:230">${icono("transferencia")}</span>`;
+  const inicial = String(nombre || "?").trim().charAt(0).toUpperCase() || "?";
+  return `<span class="avatar" style="--t:${tono(nombre)}" aria-hidden="true">${h(inicial)}</span>`;
+}
+function etiquetaDia(fecha) {
+  const hoy = hoyISO();
+  if (fecha === hoy) return "Hoy";
+  if (fecha === sumarDias(hoy, -1)) return "Ayer";
+  const t = new Date(fecha + "T12:00:00").toLocaleDateString("es", { weekday: "long", day: "numeric", month: "long" });
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+function esqueleto() { return `<div class="esqueleto fino"></div><div class="esqueleto alto"></div><div class="esqueleto"></div><div class="esqueleto"></div>`; }
+
 // ---------------------------------------------------------------- estructura
-const TABS = [["inicio", "🏠", "Inicio"], ["movs", "🧾", "Movimientos"], ["cuentas", "💳", "Cuentas"], ["panel", "📊", "Panel"], ["mas", "⋯", "Más"]];
+const TABS = [["inicio", "Inicio"], ["movs", "Movimientos"], ["cuentas", "Cuentas"], ["panel", "Panel"], ["mas", "Más"]];
 
 function marco(contenido) {
-  return `${contenido}<nav class="tabs" aria-label="Secciones">${TABS.map(([id, ic, t]) =>
-    `<button data-accion="vista" data-id="${id}" class="${estado.vista === id ? "activa" : ""}" aria-label="${t}"><span class="ic">${ic}</span>${t}</button>`).join("")}</nav>`;
+  return `${contenido}<nav class="tabs" aria-label="Secciones">${TABS.map(([id, t]) =>
+    `<button data-accion="vista" data-id="${id}" class="${estado.vista === id ? "activa" : ""}" ${estado.vista === id ? 'aria-current="page"' : ""}><span class="ic">${icono(id)}</span>${t}</button>`).join("")}</nav>`;
 }
 
 let pintado = 0;
@@ -91,19 +128,20 @@ async function pintar() {
   try {
     if (!estado.correo) await cargarBase();
     const vistas = { inicio: vistaInicio, movs: vistaMovs, cuentas: vistaCuentas, panel: vistaPanel, mas: vistaMas };
-    app.innerHTML = marco('<p class="suave">Cargando…</p>');
+    app.setAttribute("aria-busy", "true"); app.innerHTML = marco(esqueleto());
     const html = await vistas[estado.vista]();
     if (mio !== pintado) return;
-    app.innerHTML = marco(html);
+    app.innerHTML = marco(html); app.removeAttribute("aria-busy");
   } catch (e) {
     if (mio !== pintado) return;
-    app.innerHTML = marco(`<div class="tarjeta mal">${h(e.message)}</div><button data-accion="reintentar">Reintentar</button>`);
+    app.removeAttribute("aria-busy"); app.innerHTML = marco(`<div class="tarjeta"><strong class="mal">No pudimos cargar esta pantalla</strong><p class="suave">${h(e.message)}</p></div><button data-accion="reintentar">Reintentar</button>`);
   }
 }
 
 function pantallaAcceso() {
   const entrar = estado.modo === "entrar";
-  return `<div class="centrado"><h1>Control de gastos con IA</h1>
+  return `<div class="centrado"><div class="marca-app"><div class="logo">${icono("cuentas")}</div><h1>Control de gastos</h1>
+    <p class="suave">Anota rápido, entiende tu mes.</p></div>
     <form data-form="acceso" class="tarjeta campos">
       <label for="correo">Correo</label><input id="correo" name="correo" type="email" autocomplete="username" required>
       <label for="contrasena">Contraseña (mínimo 8 caracteres)</label>
@@ -115,59 +153,87 @@ function pantallaAcceso() {
 
 // ---------------------------------------------------------------- inicio
 async function vistaInicio() {
-  const hoy = hoyISO(), mes = mesDe(hoy);
-  const [res, pres, al, cobrar] = await Promise.all([
+  const hoy = hoyISO(), mes = mesDe(hoy), mesTxt = nombreMes(mes).split(" ")[0];
+  const [res, pres, al, cobrar, recientes] = await Promise.all([
     api("/panel/resumen", { params: { periodo: "mes", fecha: hoy } }), api("/presupuestos", { params: { mes } }),
-    api("/alertas", { params: { estado: "nueva", limite: 50 } }), api("/por-cobrar")]);
+    api("/alertas", { params: { estado: "nueva", limite: 50 } }), api("/por-cobrar"), api("/movimientos", { params: { limite: 4 } })]);
+  const cuentas = Object.fromEntries(estado.cuentas.map((c) => [c.id, c.nombre]));
   const ultima = guardado("cuenta_rapida") || (estado.cuentas[0] && estado.cuentas[0].id);
-  const rapido = estado.cuentas.length ? `<form data-form="rapido" class="tarjeta">
-      <label for="frase">Registro rápido</label>
-      <div class="rapido"><input id="frase" name="frase" placeholder="almuerzo 8.50" autocomplete="off" required><button type="submit">Agregar</button></div>
-      <label for="cuenta_rapida">Cuenta</label><select id="cuenta_rapida" name="cuenta_id">${opcionesCuentas(ultima)}</select>
-      <p class="suave">Ejemplos: «taxi 3,50», «cobré freelance 120»</p></form>`
-    : `<div class="tarjeta"><strong>Primero crea una cuenta</strong><p class="suave">Efectivo, débito, ahorro o tarjeta de crédito.</p>
-       <button data-accion="vista" data-id="cuentas">Crear cuenta</button></div>`;
-  const top = pres.presupuestos.slice(0, 3).map(barraPresupuesto).join("") || `<p class="suave">Sin presupuestos para este mes.</p>`;
-  return `<h1>${h(nombreMes(mes))}</h1>${rapido}
-    <div class="rejilla">
-      <div class="tarjeta"><div class="suave">Balance</div><div class="grande ${res.balance < 0 ? "mal" : "ok"}">${fmt(res.balance)}</div></div>
-      <div class="tarjeta"><div class="suave">Gastos propios</div><div class="grande">${fmt(res.gastos_propios)}</div></div>
-      <div class="tarjeta"><div class="suave">Ingresos</div><div class="monto ingreso">${fmt(res.ingresos)}</div></div>
-      <div class="tarjeta"><div class="suave">Por cobrar</div><div class="monto">${fmt(cobrar.total)}</div></div>
-    </div>
-    ${al.length ? `<button class="sec" style="width:100%;margin-top:10px" data-accion="ir-sub" data-id="alertas">⚠️ ${al.length} alerta(s) por revisar</button>` : ""}
-    <h2>Presupuestos</h2><div class="tarjeta">${top}</div>`;
+  const rapido = estado.cuentas.length ? `<form data-form="rapido" class="tarjeta rapido-tarjeta">
+      <label for="frase">Anota un movimiento</label>
+      <div class="rapido"><input id="frase" name="frase" placeholder="café 4,50" autocomplete="off" required><button type="submit">Agregar</button></div>
+      <div class="fila-cuenta"><label for="cuenta_rapida">En la cuenta</label><select id="cuenta_rapida" name="cuenta_id">${opcionesCuentas(ultima)}</select></div>
+      <p class="suave" style="margin:10px 0 0">También: «taxi 3,50» o «cobré freelance 120».</p></form>`
+    : `<div class="tarjeta"><div class="vacio"><strong>Empecemos por una cuenta</strong>Efectivo, débito, ahorro o tarjeta de crédito.</div>
+       <button class="ancho" data-accion="vista" data-id="cuentas">Crear mi primera cuenta</button></div>`;
+  const aFavor = res.balance >= 0;
+  const top = pres.presupuestos.slice(0, 3).map(barraPresupuesto).join("")
+    || `<div class="vacio"><strong>Aún no fijas presupuestos</strong>Ponle un límite a una categoría y aquí verás cómo vas.</div>`;
+  const ultimos = recientes.map((m) => filaMovimiento(m, cuentas, true)).join("");
+  return `<h1>Así va ${h(mesTxt)}</h1>${rapido}
+    <section class="tarjeta resumen" aria-label="Resumen de ${h(mesTxt)}">
+      <p class="etiqueta">Balance del mes</p>
+      <p class="cifra ${aFavor ? "ok" : "mal"}">${fmt(res.balance)}</p>
+      <p class="nota suave">${aFavor ? "Vas a favor este mes." : "Has gastado más de lo que ingresaste."}</p>
+      <div class="desglose">
+        <div><span class="suave">Gastos propios</span><strong>${fmt(res.gastos_propios)}</strong></div>
+        <div><span class="suave">Ingresos</span><strong class="ingreso">${fmt(res.ingresos)}</strong></div>
+        <div><span class="suave">Por cobrar</span><strong>${fmt(cobrar.total)}</strong></div>
+      </div>
+    </section>
+    ${al.length ? `<button class="banner" data-accion="ir-sub" data-id="alertas">${icono("alertas")}<span>${al.length} ${al.length === 1 ? "alerta por revisar" : "alertas por revisar"}</span>${icono("flecha")}</button>` : ""}
+    <div class="encabezado-seccion"><h2>Presupuestos</h2><button class="sec mini" data-accion="ir-sub" data-id="presupuestos">Ver todos</button></div>
+    <div class="tarjeta">${top}</div>
+    ${ultimos ? `<div class="encabezado-seccion"><h2>Últimos movimientos</h2><button class="sec mini" data-accion="vista" data-id="movs">Ver todos</button></div>
+    <div class="tarjeta plana">${ultimos}</div>` : ""}`;
 }
 
 function barraPresupuesto(p) {
   const pct = Math.min(p.porcentaje, 100);
-  const etiqueta = p.estado === "superado" ? "superado" : p.estado === "cerca" ? "cerca del límite" : "en orden";
-  return `<div style="margin:8px 0"><div class="barra"><strong>${h(p.categoria)}</strong><span class="suave">${fmt(p.gastado)} de ${fmt(p.limite)}</span></div>
-    <div class="progreso" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span class="${p.estado}" style="width:${pct}%"></span></div>
-    <div class="suave">${p.porcentaje} % · ${etiqueta}</div></div>`;
+  const [clase, etiqueta] = p.estado === "superado" ? ["mal", "Superado"] : p.estado === "cerca" ? ["rev", "Cerca del límite"] : ["ok", "En orden"];
+  return `<div class="presupuesto"><div class="cabeza"><strong>${h(p.categoria)}</strong><span class="suave">${fmt(p.gastado)} de ${fmt(p.limite)}</span></div>
+    <div class="progreso" role="progressbar" aria-label="${h(p.categoria)}" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span class="${p.estado}" style="width:${pct}%"></span></div>
+    <div><span class="chip ${clase}">${etiqueta}</span> <span class="suave">${String(p.porcentaje).replace(".", ",")} % usado</span></div></div>`;
 }
 
 // ---------------------------------------------------------------- movimientos
+/* Una fila de movimiento. En Inicio (resumido) la fila lleva a la lista completa; en Movimientos abre la edición. */
+function filaMovimiento(m, cuentas, resumido = false) {
+  const signo = m.tipo === "gasto" ? -1 : m.tipo === "ingreso" || m.tipo === "transferencia_entrada" ? 1 : -1;
+  const clase = m.tipo === "ingreso" ? "ingreso" : m.tipo.startsWith("transferencia") ? "suave" : "gasto";
+  const chips = [m.requiere_revision ? '<span class="chip rev">Revisar categoría</span>' : "", m.origen_categoria === "ia" ? '<span class="chip ia">IA</span>' : "",
+    m.tipo === "gasto" && m.mi_parte_pct < 100 ? `<span class="chip">Mi parte ${m.mi_parte_pct}%</span>` : "",
+    m.por_cobrar > 0 ? `<span class="chip rev">Por cobrar ${dec(m.por_cobrar)}</span>` : ""].join("");
+  const cat = m.categoria ? m.categoria + (m.subcategoria ? " › " + m.subcategoria : "") : m.tipo.startsWith("transferencia") ? "Transferencia" : "";
+  const cuando = resumido ? etiquetaDia(m.fecha) : "";
+  const detalle = [cuando, cat, cuentas[m.cuenta_id] || ""].filter(Boolean).join(" · ");
+  const av = avatar(m.categoria || m.descripcion, m.tipo);
+  const destino = resumido ? 'data-accion="vista" data-id="movs"' : `data-accion="editar" data-id="${m.id}"`;
+  return `<div class="fila" ${destino} role="button" tabindex="0">${av}
+    <div class="izq"><div class="titulo">${h(m.descripcion)}</div><div class="suave">${h(detalle)}</div>${chips ? `<div class="chips">${chips}</div>` : ""}</div>
+    <div class="monto ${clase}">${signo < 0 ? "−" : "+"}${dec(m.monto)}</div></div>`;
+}
+
 async function vistaMovs() {
   const mes = mesActual("movs");
   const lista = await api("/movimientos", { params: { desde: mes + "-01", hasta: finDeMes(mes), q: estado.q, limite: 300 } });
   const cuentas = Object.fromEntries(estado.cuentas.map((c) => [c.id, c.nombre]));
-  const filas = lista.map((m) => {
-    const signo = m.tipo === "gasto" ? -1 : m.tipo === "ingreso" || m.tipo === "transferencia_entrada" ? 1 : -1;
-    const clase = m.tipo === "ingreso" ? "ingreso" : m.tipo.startsWith("transferencia") ? "suave" : "gasto";
-    const chips = [m.requiere_revision ? '<span class="chip rev">revisar</span>' : "", m.origen_categoria === "ia" ? '<span class="chip ia">IA</span>' : "",
-      m.tipo === "gasto" && m.mi_parte_pct < 100 ? `<span class="chip">mi parte ${m.mi_parte_pct}%</span>` : "",
-      m.por_cobrar > 0 ? `<span class="chip rev">por cobrar ${dec(m.por_cobrar)}</span>` : ""].join(" ");
-    const cat = m.categoria ? m.categoria + (m.subcategoria ? " › " + m.subcategoria : "") : m.tipo.startsWith("transferencia") ? "Transferencia" : "";
-    return `<div class="fila" data-accion="editar" data-id="${m.id}" role="button" tabindex="0">
-      <div class="izq"><div class="titulo">${h(m.descripcion)}</div><div class="suave">${h(m.fecha)} · ${h(cat)} · ${h(cuentas[m.cuenta_id] || "")}</div><div>${chips}</div></div>
-      <div class="monto ${clase}">${signo < 0 ? "−" : "+"}${dec(m.monto)}</div></div>`;
-  }).join("") || `<p class="vacio">Sin movimientos en ${h(nombreMes(mes))}.</p>`;
+  const dias = [];  // la lista llega ordenada por fecha; se agrupa por día
+  for (const m of lista) {
+    if (!dias.length || dias[dias.length - 1].fecha !== m.fecha) dias.push({ fecha: m.fecha, items: [] });
+    dias[dias.length - 1].items.push(m);
+  }
+  const cuerpo = dias.map((d) => {
+    const titulo = etiquetaDia(d.fecha);
+    return `<h2 class="dia">${h(titulo)}</h2><div class="tarjeta plana">${d.items.map((m) => filaMovimiento(m, cuentas)).join("")}</div>`;
+  }).join("") || (estado.q
+    ? `<div class="vacio"><strong>Nada coincide con «${h(estado.q)}»</strong>Prueba con otra palabra o cambia de mes.</div>`
+    : `<div class="vacio"><strong>Sin movimientos en ${h(nombreMes(mes))}</strong>Anota el primero en Inicio, por ejemplo «café 4,50».</div>`);
   return `<div class="barra"><h1>Movimientos</h1><button class="mini" data-accion="nuevo">+ Nuevo</button></div>
     <div class="sel-mes"><button class="sec mini" data-accion="mes" data-clave="movs" data-n="-1" aria-label="Mes anterior">‹</button><strong>${h(nombreMes(mes))}</strong>
       <button class="sec mini" data-accion="mes" data-clave="movs" data-n="1" aria-label="Mes siguiente">›</button></div>
     <form data-form="buscar"><label for="q">Buscar</label><input id="q" name="q" value="${h(estado.q)}" placeholder="descripción o nota" type="search"></form>
-    <div class="tarjeta">${filas}</div>`;
+    ${cuerpo}`;
 }
 
 function formMovimiento(m) {
@@ -195,14 +261,16 @@ function formMovimiento(m) {
 // ---------------------------------------------------------------- cuentas
 async function vistaCuentas() {
   estado.cuentas = await api("/cuentas");
+  const TIPOS_CUENTA = { debito: "Débito", efectivo: "Efectivo", ahorro: "Ahorro", credito: "Tarjeta de crédito" };
   const filas = estado.cuentas.map((c) => {
     const credito = c.tipo === "credito"; const valor = credito ? c.deuda : c.saldo;
-    return `<div class="fila"><div class="izq"><div class="titulo">${h(c.nombre)}</div><div class="suave">${h(c.tipo)}${credito ? " · deuda" : ""}</div></div>
+    const av = avatar(c.nombre);
+    return `<div class="fila">${av}<div class="izq"><div class="titulo">${h(c.nombre)}</div><div class="suave">${h(TIPOS_CUENTA[c.tipo] || c.tipo)}${credito ? " · deuda" : ""}</div></div>
       <div class="monto ${credito ? (valor > 0 ? "mal" : "") : valor < 0 ? "mal" : ""}">${fmt(valor)}</div></div>`;
-  }).join("") || `<p class="vacio">Aún no tienes cuentas.</p>`;
+  }).join("") || `<div class="vacio"><strong>Aún no tienes cuentas</strong>Crea una para empezar a registrar: efectivo, débito, ahorro o tarjeta.</div>`;
   return `<div class="barra"><h1>Cuentas</h1><button class="mini" data-accion="nueva-cuenta">+ Cuenta</button></div>
-    <div class="tarjeta">${filas}</div>
-    ${estado.cuentas.length > 1 ? `<button class="sec" style="width:100%" data-accion="transferir">↔ Transferir o pagar tarjeta</button>` : ""}`;
+    <div class="tarjeta plana">${filas}</div>
+    ${estado.cuentas.length > 1 ? `<button class="sec ancho" data-accion="transferir">${icono("transferencia")} Transferir o pagar tarjeta</button>` : ""}`;
 }
 
 // ---------------------------------------------------------------- panel
@@ -213,19 +281,24 @@ async function vistaPanel() {
   const max = Math.max(1, ...r.por_categoria.map((c) => c.total));
   const barras = r.por_categoria.map((c) => `<div class="b"><div class="nom"><span>${h(c.nombre)}</span><span>${fmt(c.total)}</span></div>
     <div class="rel"><span style="width:${Math.round((c.total * 100) / max)}%"></span></div></div>`).join("") || `<p class="vacio">Sin gastos en este periodo.</p>`;
-  const ritmo = r.ritmo ? `<div class="tarjeta"><strong>Ritmo del mes</strong>
-    <p class="suave">${r.ritmo.estado === "sin_presupuesto" ? "Fija presupuestos para ver tu ritmo." :
-      `Llevas ${fmt(r.ritmo.gastado_en_presupuestos)} de ${fmt(r.ritmo.limite_total)} presupuestados. Al ritmo actual terminarías en ${fmt(r.ritmo.proyeccion)} (${r.ritmo.estado === "se_pasaria" ? "te pasarías" : "en ritmo"}).`}</p></div>` : "";
+  const ritmo = r.ritmo ? `<div class="tarjeta ritmo">${icono("ritmo")}<div><strong>Ritmo del mes</strong>
+    <p class="suave" style="margin:2px 0 0">${r.ritmo.estado === "sin_presupuesto" ? "Fija presupuestos para ver tu ritmo." :
+      `Llevas ${fmt(r.ritmo.gastado_en_presupuestos)} de ${fmt(r.ritmo.limite_total)} presupuestados. Al ritmo actual terminarías en ${fmt(r.ritmo.proyeccion)} (${r.ritmo.estado === "se_pasaria" ? "te pasarías" : "en ritmo"}).`}</p></div></div>` : "";
   const titulo = estado.periodo === "mes" ? nombreMes(mesDe(r.desde)) : `${r.desde} al ${r.hasta}`;
+  const aFavor = r.balance >= 0;
   return `<h1>Panel</h1>
-    <div class="dos"><button class="${estado.periodo === "semana" ? "" : "sec"}" data-accion="periodo" data-id="semana">Semana</button>
-      <button class="${estado.periodo === "mes" ? "" : "sec"}" data-accion="periodo" data-id="mes">Mes</button></div>
-    <div class="sel-mes" style="margin-top:10px"><button class="sec mini" data-accion="ref" data-n="-1" aria-label="Anterior">‹</button><strong>${h(titulo)}</strong>
+    <div class="segmentos" role="group" aria-label="Periodo"><button data-accion="periodo" data-id="semana" aria-pressed="${estado.periodo === "semana"}">Semana</button>
+      <button data-accion="periodo" data-id="mes" aria-pressed="${estado.periodo === "mes"}">Mes</button></div>
+    <div class="sel-mes"><button class="sec mini" data-accion="ref" data-n="-1" aria-label="Anterior">‹</button><strong>${h(titulo)}</strong>
       <button class="sec mini" data-accion="ref" data-n="1" aria-label="Siguiente">›</button></div>
-    <div class="rejilla" style="margin-top:10px"><div class="tarjeta"><div class="suave">Ingresos</div><div class="monto ingreso">${fmt(r.ingresos)}</div></div>
-      <div class="tarjeta"><div class="suave">Gastos propios</div><div class="monto">${fmt(r.gastos_propios)}</div></div>
-      <div class="tarjeta"><div class="suave">Balance</div><div class="monto ${r.balance < 0 ? "mal" : "ok"}">${fmt(r.balance)}</div></div>
-      <div class="tarjeta"><div class="suave">Promedio diario</div><div class="monto">${fmt(r.promedio_diario)}</div></div></div>
+    <section class="tarjeta resumen" aria-label="Resumen del periodo">
+      <p class="etiqueta">Balance</p><p class="cifra ${aFavor ? "ok" : "mal"}">${fmt(r.balance)}</p>
+      <p class="nota suave">${aFavor ? "Ingresaste más de lo que gastaste." : "Gastaste más de lo que ingresaste."}</p>
+      <div class="desglose">
+        <div><span class="suave">Gastos propios</span><strong>${fmt(r.gastos_propios)}</strong></div>
+        <div><span class="suave">Ingresos</span><strong class="ingreso">${fmt(r.ingresos)}</strong></div>
+        <div><span class="suave">Promedio diario</span><strong>${fmt(r.promedio_diario)}</strong></div>
+      </div></section>
     ${ritmo}<h2>Por categoría</h2><div class="tarjeta barras">${barras}</div>
     <h2>Por día</h2><div class="tarjeta">${graficoDias(r)}</div>
     <h2>Últimos 6 meses</h2><div class="tarjeta">${graficoEvolucion(ev)}</div>`;
@@ -246,22 +319,26 @@ function graficoEvolucion(ev) {
     const a = (m.ingresos / max) * 80, b = (m.gastos_propios / max) * 80, x = i * w;
     return `<rect x="${x + w * 0.08}" y="${90 - a}" width="${w * 0.38}" height="${Math.max(a, 1)}" fill="var(--ok)"><title>${h(m.mes)} ingresos ${dec(m.ingresos)}</title></rect>
       <rect x="${x + w * 0.5}" y="${90 - b}" width="${w * 0.38}" height="${Math.max(b, 1)}" fill="var(--marca)"><title>${h(m.mes)} gastos ${dec(m.gastos_propios)}</title></rect>
-      <text x="${x + w / 2}" y="100" font-size="8" text-anchor="middle" fill="var(--suave)">${h(m.mes.slice(5))}</text>`;
+      <text x="${x + w / 2}" y="104" font-size="10" text-anchor="middle" fill="var(--suave)">${h(m.mes.slice(5))}</text>`;
   }).join("");
-  return `<svg class="grafico" viewBox="0 0 300 104" role="img" aria-label="Ingresos y gastos por mes">${barras}</svg>
-    <p class="suave"><span class="ok">■</span> ingresos &nbsp; <span style="color:var(--marca)">■</span> gastos propios</p>`;
+  return `<svg class="grafico" viewBox="0 0 300 108" role="img" aria-label="Ingresos y gastos por mes">${barras}</svg>
+    <p class="suave leyenda"><span><i style="background:var(--ok)"></i>Ingresos</span><span><i style="background:var(--marca)"></i>Gastos propios</span></p>`;
 }
 
 // ---------------------------------------------------------------- más
-const MENU = [["presupuestos", "🎯", "Presupuestos"], ["alertas", "⚠️", "Alertas"], ["cobrar", "🤝", "Por cobrar"], ["asistente", "💬", "Asistente"],
-  ["resumen", "📝", "Resumen y consejos"], ["importar", "⬆️", "Importar archivo"], ["ajustes", "⚙️", "Ajustes"]];
+const MENU = [
+  ["Tu dinero", [["presupuestos", "Presupuestos", "Cuánto te queda por categoría"], ["alertas", "Alertas", "Gastos inusuales o repetidos"], ["cobrar", "Por cobrar", "Lo que te deben de gastos compartidos"]]],
+  ["Con ayuda de la IA", [["asistente", "Asistente", "Pregunta por tus gastos con tus palabras"], ["resumen", "Resumen y consejos", "Cómo te fue en el mes"]]],
+  ["Tus datos", [["importar", "Importar archivo", "Carga movimientos desde un .tsv o .csv"], ["ajustes", "Ajustes", "Moneda y sesión"]]],
+];
 
 async function vistaMas() {
   if (!estado.sub) {
-    return `<h1>Más</h1><div class="tarjeta">${MENU.map(([id, ic, t]) =>
-      `<div class="fila" data-accion="ir-sub" data-id="${id}" role="button" tabindex="0"><div class="izq titulo">${ic} ${t}</div><span class="suave">›</span></div>`).join("")}</div>`;
+    return `<h1>Más</h1>${MENU.map(([grupo, items]) => `<div class="grupo-menu"><h2>${grupo}</h2><div class="tarjeta plana">${items.map(([id, t, nota]) =>
+      `<div class="fila" data-accion="ir-sub" data-id="${id}" role="button" tabindex="0"><span class="icono-menu">${icono(id)}</span>
+        <div class="izq"><div class="titulo">${t}</div><div class="suave">${nota}</div></div>${icono("flecha", "flecha")}</div>`).join("")}</div></div>`).join("")}`;
   }
-  const volver = `<button class="sec mini" data-accion="ir-sub" data-id="">‹ Más</button>`;
+  const volver = `<button class="sec mini volver" data-accion="ir-sub" data-id="">‹ Más</button>`;
   const subs = { presupuestos: subPresupuestos, alertas: subAlertas, cobrar: subCobrar, asistente: subAsistente, resumen: subResumen, importar: subImportar, ajustes: subAjustes };
   return `${volver}${await subs[estado.sub]()}`;
 }
@@ -272,18 +349,19 @@ async function subPresupuestos() {
   return `<div class="barra"><h1>Presupuestos</h1><button class="mini" data-accion="nuevo-presupuesto">+ Fijar</button></div>
     <div class="sel-mes"><button class="sec mini" data-accion="mes" data-clave="pres" data-n="-1" aria-label="Mes anterior">‹</button><strong>${h(nombreMes(mes))}</strong>
       <button class="sec mini" data-accion="mes" data-clave="pres" data-n="1" aria-label="Mes siguiente">›</button></div>
-    <div class="tarjeta">${d.presupuestos.map(barraPresupuesto).join("") || `<p class="vacio">Sin presupuestos este mes.</p>`}</div>
+    <div class="tarjeta">${d.presupuestos.map(barraPresupuesto).join("") || `<div class="vacio"><strong>Sin presupuestos en ${h(nombreMes(mes))}</strong>Toca «+ Fijar» para ponerle un límite a una categoría.</div>`}</div>
     <p class="suave">Solo cuenta tu parte de los gastos compartidos; las transferencias y pagos de tarjeta no cuentan.</p>`;
 }
 
 async function subAlertas() {
   const lista = await api("/alertas", { params: { limite: 100 } });
-  const filas = lista.map((a) => `<div class="fila"><div class="izq"><div class="titulo">${a.tipo === "duplicado" ? "Posible duplicado" : "Gasto inusual"}: ${h(a.descripcion)}</div>
-    <div class="suave">${h(a.fecha)} · ${dec(a.monto)} · ${h(a.estado)}${a.prioridad != null ? ` · prioridad ${Math.round(a.prioridad * 100)}%` : ""}</div>
-    <div class="suave">${h(a.motivo)}</div></div>
-    ${a.estado === "nueva" ? `<div><button class="mini sec" data-accion="alerta" data-id="${a.id}" data-estado="vista">Vista</button>
+  const filas = lista.map((a) => `<div class="fila"><div class="izq"><div class="titulo">${h(a.descripcion)}</div>
+    <div class="chips"><span class="chip ${a.estado === "nueva" ? "rev" : ""}">${a.tipo === "duplicado" ? "Posible duplicado" : "Gasto inusual"}</span>
+      <span class="chip">${a.estado === "nueva" ? "Sin revisar" : a.estado === "vista" ? "Vista" : "Descartada"}</span>${a.prioridad != null ? `<span class="chip ia">Prioridad ${Math.round(a.prioridad * 100)}%</span>` : ""}</div>
+    <div class="suave" style="margin-top:4px">${h(a.fecha)} · ${dec(a.monto)}. ${h(a.motivo)}</div></div>
+    ${a.estado === "nueva" ? `<div style="display:grid;gap:6px"><button class="mini sec" data-accion="alerta" data-id="${a.id}" data-estado="vista">Vista</button>
     <button class="mini sec" data-accion="alerta" data-id="${a.id}" data-estado="descartada">Descartar</button></div>` : ""}</div>`).join("");
-  return `<h1>Alertas</h1><div class="tarjeta">${filas || `<p class="vacio">No hay alertas.</p>`}</div>`;
+  return `<h1>Alertas</h1><div class="tarjeta plana">${filas || `<div class="vacio"><strong>Todo en orden</strong>Te avisaremos si aparece un gasto inusual o un cobro repetido.</div>`}</div>`;
 }
 
 async function subCobrar() {
@@ -291,13 +369,15 @@ async function subCobrar() {
   const filas = d.movimientos.map((m) => `<div class="fila"><div class="izq"><div class="titulo">${h(m.descripcion)}</div>
     <div class="suave">${h(m.fecha)} · ${h(m.estado_reembolso)} · total ${dec(m.monto)}</div></div>
     <div><div class="monto">${fmt(m.por_cobrar)}</div><button class="mini sec" data-accion="reembolso" data-id="${m.id}" data-pendiente="${m.por_cobrar}">Cobrado</button></div></div>`).join("");
-  return `<h1>Por cobrar</h1><div class="tarjeta"><div class="suave">Total pendiente</div><div class="grande">${fmt(d.total)}</div></div>
-    <div class="tarjeta">${filas || `<p class="vacio">No te deben nada.</p>`}</div>`;
+  return `<h1>Por cobrar</h1><section class="tarjeta resumen"><p class="etiqueta">Total pendiente</p><p class="cifra">${fmt(d.total)}</p></section>
+    <div class="tarjeta plana">${filas || `<div class="vacio"><strong>Nadie te debe nada</strong>Cuando marques un gasto como reembolsable, aparecerá aquí.</div>`}</div>`;
 }
 
 async function subAsistente() {
   const burbujas = estado.chat.map((m) => `<div class="burbuja ${m.yo ? "yo" : "bot"}">${h(m.texto)}${m.items ? `<ul>${m.items.map((i) => `<li>${h(i.fecha)} · ${h(i.descripcion)} · ${dec(i.monto)}</li>`).join("")}</ul>` : ""}</div>`).join("");
-  return `<h1>Asistente</h1><div class="chat">${burbujas || `<p class="vacio">Pregunta, por ejemplo: «¿cuánto gasté en transporte el mes pasado?»</p>`}</div>
+  return `<h1>Asistente</h1><div class="chat">${burbujas || `<div class="vacio"><strong>Pregúntame por tus gastos</strong>Con tus palabras, como se lo dirías a un amigo.
+      <div class="sugerencias" style="justify-content:center">${["¿Cuánto gasté este mes?", "¿Cuánto gasté en comida el mes pasado?", "¿Cuántos gastos tuve esta semana?"].map((q) =>
+        `<button class="sec mini" data-accion="sugerencia" data-texto="${h(q)}">${h(q)}</button>`).join("")}</div></div>`}</div>
     <form data-form="pregunta" class="rapido"><input name="pregunta" placeholder="Escribe tu pregunta" autocomplete="off" required aria-label="Pregunta"><button type="submit">Enviar</button></form>`;
 }
 
@@ -306,9 +386,9 @@ async function subResumen() {
   const d = await api("/resumen", { params: { mes } });
   return `<h1>Resumen</h1><div class="sel-mes"><button class="sec mini" data-accion="mes" data-clave="resumen" data-n="-1" aria-label="Mes anterior">‹</button><strong>${h(nombreMes(mes))}</strong>
     <button class="sec mini" data-accion="mes" data-clave="resumen" data-n="1" aria-label="Mes siguiente">›</button></div>
-    <div class="tarjeta"><strong>Consejos</strong><ul>${d.consejos.map((c) => `<li>${h(c)}</li>`).join("")}</ul></div>
+    <div class="tarjeta"><strong>Consejos para ti</strong><ul>${d.consejos.map((c) => `<li>${h(c)}</li>`).join("")}</ul></div>
     <div class="tarjeta" id="texto-resumen"><p>${h(d.texto)}</p><p class="suave">Redacción: ${d.redaccion === "llm" ? "IA local" : "reglas"}</p></div>
-    <button class="sec" data-accion="reescribir">Reescribir con IA local</button>`;
+    <button class="sec ancho" data-accion="reescribir">Reescribir con IA local</button>`;
 }
 
 async function subImportar() {
@@ -323,13 +403,13 @@ async function subAjustes() {
     <form data-form="moneda" class="campos"><label for="moneda">Moneda (3 letras, por ejemplo USD)</label><input id="moneda" name="moneda" value="${h(estado.moneda)}" maxlength="3" required>
     <p></p><button type="submit">Guardar moneda</button></form></div>
     <p class="suave">En el celular, abre el menú del navegador y elige «Agregar a la pantalla de inicio».</p>
-    <button class="peligro" data-accion="salir">Cerrar sesión</button>`;
+    <button class="peligro ancho" data-accion="salir">Cerrar sesión</button>`;
 }
 
 // ---------------------------------------------------------------- acciones (clics)
 const acciones = {
-  vista(el) { estado.vista = el.dataset.id; estado.sub = null; pintar(); },
-  "ir-sub"(el) { estado.vista = "mas"; estado.sub = el.dataset.id || null; pintar(); },
+  vista(el) { estado.vista = el.dataset.id; estado.sub = null; window.scrollTo(0, 0); pintar(); },
+  "ir-sub"(el) { estado.vista = "mas"; estado.sub = el.dataset.id || null; window.scrollTo(0, 0); pintar(); },
   reintentar() { estado.correo = ""; pintar(); },
   modo() { estado.modo = estado.modo === "entrar" ? "registro" : "entrar"; pintar(); },
   cerrar() { cerrarModal(); },
@@ -388,6 +468,7 @@ const acciones = {
   async alerta(el) {
     try { await api("/alertas/" + el.dataset.id, { metodo: "PATCH", cuerpo: { estado: el.dataset.estado } }); await recargar(); } catch (e) { aviso(e.message, true); }
   },
+  sugerencia(el) { const f = $('form[data-form="pregunta"]'); if (!f || f.querySelector("button[type=submit]").disabled) return; f.pregunta.value = el.dataset.texto; f.requestSubmit(); },
   async reescribir() {
     aviso("Reescribiendo con la IA local…");
     try {
