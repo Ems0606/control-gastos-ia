@@ -2,7 +2,7 @@
 
 Generado por `scripts/trazabilidad.py` a partir de `docs/specs/acceptance-criteria.md` y de los comentarios `ACxx.y` en `tests/`.
 
-**Criterios de aceptación con al menos una prueba que los cita: 70 de 75.** Citar un criterio no demuestra por sí solo que se verifique bien; por eso cada PR pasó además por la revisión del Revisor.
+**Criterios de aceptación con al menos una prueba que los cita: 75 de 75.** Citar un criterio no demuestra por sí solo que se verifique bien; por eso cada PR pasó además por la revisión del Revisor.
 
 ## HU01: Como usuario, quiero registrarme e iniciar sesión, para que mis datos sean solo míos.
 
@@ -178,8 +178,8 @@ Generado por `scripts/trazabilidad.py` a partir de `docs/specs/acceptance-criter
 
 | Criterio | Pruebas |
 | --- | --- |
-| AC21.1 `GET /movimientos/exportar` devuelve un CSV con el encabezado `Date, Account, Category, Subcategory, Note, Amount, Income/Expense, Description`, el mismo formato que acepta la importación | **sin prueba que lo cite** |
-| AC21.2 Solo incluye los movimientos del usuario que no están eliminados, dentro del rango `desde` y `hasta` si se indica | **sin prueba que lo cite** |
-| AC21.3 Un texto que empieza con `=`, `+`, `-` o `@` se neutraliza para que una hoja de cálculo no lo ejecute como fórmula | **sin prueba que lo cite** |
-| AC21.4 Exportar y volver a importar el archivo en otra cuenta del mismo usuario no pierde ni cambia movimientos | **sin prueba que lo cite** |
-| AC21.5 Una fecha inválida o un rango invertido da error 400 | **sin prueba que lo cite** |
+| AC21.1 `GET /movimientos/exportar` devuelve un CSV con el encabezado `Date, Account, Category, Subcategory, Note, Amount, Income/Expense, Description`, el mismo formato que acepta la importación | `test_exportador.py::test_el_csv_tiene_el_encabezado_de_la_importacion_y_las_filas_en_su_formato` |
+| AC21.2 Solo incluye los movimientos del usuario que no están eliminados, dentro del rango `desde` y `hasta` si se indica | `test_exportador.py::test_solo_incluye_movimientos_del_usuario_y_no_eliminados` |
+| AC21.3 Un texto que empieza con `=`, `+`, `-` o `@` se neutraliza para que una hoja de cálculo no lo ejecute como fórmula | `test_exportador.py::test_los_textos_que_parecen_formula_se_neutralizan` |
+| AC21.4 Exportar y volver a importar el archivo en el usuario de otra persona reproduce los mismos movimientos, y volver a importarlo en ese usuario no duplica lo ya importado | `test_exportador.py::test_exportar_e_importar_en_otro_usuario_reproduce_los_movimientos` |
+| AC21.5 Una fecha inválida o un rango invertido da error 400 | `test_exportador.py::test_fechas_invalidas_o_rango_invertido_dan_400` |
