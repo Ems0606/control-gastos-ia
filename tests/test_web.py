@@ -128,3 +128,8 @@ def test_la_variable_de_entorno_activa_la_documentacion(monkeypatch):
     assert crear_app().docs_url is None
     monkeypatch.setenv("DOCS_API", "1")
     assert crear_app().docs_url == "/docs"
+
+
+def test_el_chat_muestra_una_burbuja_de_espera_mientras_responde_el_modelo():
+    js = (WEB / "app.js").read_text(encoding="utf-8")
+    assert "Pensando…" in js and "estado.chat[espera] =" in js
