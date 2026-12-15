@@ -2,7 +2,7 @@
 
 Generado por `scripts/trazabilidad.py` a partir de `docs/specs/acceptance-criteria.md` y de los comentarios `ACxx.y` en `tests/`.
 
-**Criterios de aceptación con al menos una prueba que los cita: 66 de 66.** Citar un criterio no demuestra por sí solo que se verifique bien; por eso cada PR pasó además por la revisión del Revisor.
+**Criterios de aceptación con al menos una prueba que los cita: 69 de 69.** Citar un criterio no demuestra por sí solo que se verifique bien; por eso cada PR pasó además por la revisión del Revisor.
 
 ## HU01: Como usuario, quiero registrarme e iniciar sesión, para que mis datos sean solo míos.
 
@@ -164,3 +164,11 @@ Generado por `scripts/trazabilidad.py` a partir de `docs/specs/acceptance-criter
 | AC19.1 `choice` con probabilidades, usadas como confianza | `test_ia_categorizacion.py::test_jev_devuelve_categoria_y_confianza` |
 | AC19.2 `noul` ordena las alertas | `test_alertas.py::test_la_prioridad_ordena_las_alertas_sin_crearlas` |
 | AC19.3 Si Jev falla, el sistema sigue con reglas | `test_alertas.py::test_sin_jev_las_alertas_siguen_funcionando`<br>`test_ia_categorizacion.py::test_jev_ante_fallos_devuelve_none` |
+
+## HU20: Como desarrolladora, quiero medir la precisión de la categorización con gastos etiquetados, para saber qué tan bien clasifica la app.
+
+| Criterio | Pruebas |
+| --- | --- |
+| AC20.1 Existe un conjunto de 50 a 100 gastos sintéticos con su categoría esperada | `test_precision.py::test_el_conjunto_etiquetado_es_valido` |
+| AC20.2 Un script mide la precisión de las reglas solas y, si hay clave, de reglas más Jev, y guarda el resultado | `test_precision.py::test_con_ia_se_mide_lo_que_la_ia_decide`<br>`test_precision.py::test_solo_reglas_nunca_asigna_mal_sin_avisar` |
+| AC20.3 El resultado se publica en la documentación con sus límites | `test_precision.py::test_el_informe_incluye_resultados_y_limites`<br>`test_precision.py::test_el_informe_publicado_corresponde_al_conjunto_actual` |

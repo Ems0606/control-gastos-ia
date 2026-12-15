@@ -34,5 +34,6 @@ Preparación: arrancar el servidor (con `DOCS_API=1` si quieres mostrar Swagger 
 | ¿Cómo se sabe que la IA no bajó la calidad? | 302 pruebas, 97 % de cobertura, ruff y bandit en cada PR, CI en cada PR, y un Revisor que encontró 62 problemas que se corrigieron antes del merge. |
 | ¿Qué hizo cada agente y qué hizo la persona? | El Planificador escribió specs, el Implementador código y pruebas, el Revisor revisó cada diff y el Documentador la documentación. La persona definió el alcance, aprobó las specs y cada etapa, y decidió los merges. |
 | ¿Dónde usaron MCP? | Un servidor de solo lectura entrega los requisitos (historias, criterios y reglas) y el Planificador lo usa para verificar que cada historia tenga criterios y reglas que existan. |
-| ¿Qué no está terminado? | Hospedaje con HTTPS, que la tarea diaria envíe datos sola, caducidad de sesiones y la prueba con Jev real. Está documentado. |
+| ¿Qué tan bien categoriza? | Medido con 63 gastos sintéticos etiquetados y Jev real (`jev-1.14.0`): 98,4 % de exactitud, y lo que la app asigna sola acierta el 100 %. Lo dudoso (4 de 63) queda en «Otros» con aviso de revisión. Es un conjunto inventado por nosotros, así que con gastos reales el número será menor. |
+| ¿Qué no está terminado? | Hospedaje con HTTPS, que la tarea diaria envíe datos sola, caducidad de sesiones y probar la app con gastos reales. Está documentado. |
 | ¿Qué es un gasto compartido? | Uno donde solo una parte es tuya: el presupuesto cuenta tu parte y lo demás queda «por cobrar» si te lo reembolsan. |
