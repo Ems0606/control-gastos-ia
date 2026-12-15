@@ -105,7 +105,7 @@ label { display: block; font-size: .8125rem; font-weight: 600; color: var(--suav
 .segmentos { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--hundido); border-radius: 16px; }
 .segmentos button { background: transparent; color: var(--suave); min-height: 42px; padding: 8px; }
 .segmentos button[aria-pressed="true"] { background: var(--tarjeta); color: var(--texto); box-shadow: var(--sombra); }
-@media (hover: hover) { .segmentos button:hover { background: transparent; color: var(--texto); } }
+@media (hover: hover) { .segmentos button[aria-pressed="false"]:hover { background: transparent; color: var(--texto); } .segmentos button[aria-pressed="true"]:hover { background: var(--tarjeta); } }
 .sel-mes { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0 4px; }
 .sel-mes strong { text-align: center; flex: 1; text-transform: capitalize; }
 .sel-mes button { min-width: 44px; }

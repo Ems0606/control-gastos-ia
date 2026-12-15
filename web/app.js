@@ -128,13 +128,13 @@ async function pintar() {
   try {
     if (!estado.correo) await cargarBase();
     const vistas = { inicio: vistaInicio, movs: vistaMovs, cuentas: vistaCuentas, panel: vistaPanel, mas: vistaMas };
-    app.innerHTML = marco(esqueleto());
+    app.setAttribute("aria-busy", "true"); app.innerHTML = marco(esqueleto());
     const html = await vistas[estado.vista]();
     if (mio !== pintado) return;
-    app.innerHTML = marco(html);
+    app.innerHTML = marco(html); app.removeAttribute("aria-busy");
   } catch (e) {
     if (mio !== pintado) return;
-    app.innerHTML = marco(`<div class="tarjeta"><strong class="mal">No pudimos cargar esta pantalla</strong><p class="suave">${h(e.message)}</p></div><button data-accion="reintentar">Reintentar</button>`);
+    app.removeAttribute("aria-busy"); app.innerHTML = marco(`<div class="tarjeta"><strong class="mal">No pudimos cargar esta pantalla</strong><p class="suave">${h(e.message)}</p></div><button data-accion="reintentar">Reintentar</button>`);
   }
 }
 
@@ -468,7 +468,7 @@ const acciones = {
   async alerta(el) {
     try { await api("/alertas/" + el.dataset.id, { metodo: "PATCH", cuerpo: { estado: el.dataset.estado } }); await recargar(); } catch (e) { aviso(e.message, true); }
   },
-  sugerencia(el) { const f = $('form[data-form="pregunta"]'); f.pregunta.value = el.dataset.texto; f.requestSubmit(); },
+  sugerencia(el) { const f = $('form[data-form="pregunta"]'); if (!f || f.querySelector("button[type=submit]").disabled) return; f.pregunta.value = el.dataset.texto; f.requestSubmit(); },
   async reescribir() {
     aviso("Reescribiendo con la IA local…");
     try {

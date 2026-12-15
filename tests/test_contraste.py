@@ -6,7 +6,8 @@ import re
 CSS = (pathlib.Path(__file__).resolve().parent.parent / "web" / "styles.css").read_text(encoding="utf-8")
 PARES = [("texto", "fondo"), ("texto", "tarjeta"), ("suave", "fondo"), ("suave", "tarjeta"), ("suave", "hundido"), ("sobre-marca", "marca"),
          ("marca-osc", "marca-tinta"), ("aviso", "aviso-tinta"), ("ok", "ok-tinta"), ("mal", "mal-tinta"), ("ok", "tarjeta"),
-         ("mal", "tarjeta"), ("aviso", "tarjeta"), ("marca", "tarjeta"), ("marca-osc", "tarjeta")]
+         ("mal", "tarjeta"), ("aviso", "tarjeta"), ("marca", "tarjeta"), ("marca-osc", "tarjeta"), ("texto", "aviso-tinta"),
+         ("sobre-marca", "marca-osc"), ("marca-osc", "hundido"), ("texto", "hundido")]
 
 
 def _srgb_lineal(L, C, h):
