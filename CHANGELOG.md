@@ -18,5 +18,6 @@ Cada cambio entró a `main` por un Pull Request con CI en verde y revisión. El 
 | #38 | 2026-12-15 | HP06: skills de los cuatro roles y orquestador multiagente local | `feat/hp06-multiagentes-skills` |
 | #39 | 2026-12-15 | HP05: MCP dentro de la app y tool calling del asistente | `feat/hp05-mcp-en-la-app` |
 | #41 | 2026-12-15 | HU21: exportar movimientos a CSV (flujo multiagente local) | `feat/hu21-exportar-con-multiagentes` |
+| #42 | 2026-12-15 | Checklist final: cifras al día, CHANGELOG y spec ai-log | `docs/checklist-final` |
 
 Los commits de trabajo de un agente llevan el prefijo `[agente:rol]`; los demás son decisiones o aprobaciones de la persona responsable.

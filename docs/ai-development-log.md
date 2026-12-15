@@ -85,14 +85,14 @@ Tiempo **sin IA** (estimado, no medido): unas 70 horas de trabajo (rango 50 a 90
 
 | Concepto | Cantidad |
 | --- | --- |
-| Hallazgos del Revisor (PRs de código y de documentación) | 86: 68 hasta el PR #36, 6 del PR #38, 7 del PR #39 y 5 del PR #41 |
+| Hallazgos del Revisor (PRs de código y de documentación, hasta el PR #41) | 86: 68 hasta el PR #36, 6 del PR #38, 7 del PR #39 y 5 del PR #41 |
 | Corregidos en el mismo PR | 82 |
 | Pospuestos | 4 (el último es el límite de tamaño de la exportación, RN-113); los 3 primeros: caducidad de sesiones y tiempo de respuesta del login (un solo hallazgo, sigue pendiente), el tipo de monto como número decimal (se corrigió después en el PR #25) y el tipo gasto/ingreso al buscar una categoría (sigue pendiente) |
 | Fallos del propio Implementador detectados antes de la revisión | 5 (un booleano aceptado como monto, tres expectativas de prueba mal escritas y un error en la medición de precisión) |
 | Respuestas del Planificador corregidas por la persona | 1 (asistente y resumen eran opcionales; ya estaban comprometidos con el profesor) |
 | Decisiones y aprobaciones de la persona | 7: aprobar las especificaciones v1.0, aprobar el PR #24 y los siguientes con CI y revisión en verde, pedir Jev, pedir las funciones de uso personal, decidir que los datos reales no van al repositorio, decidir cómo se etiquetan los commits, aceptar el alcance recortado (hospedaje y envío automático fuera de esta entrega) |
 | Propuestas de los agentes locales rechazadas por la persona | 3 de 4 en la HU21 (Implementador, Revisor y Documentador) y 1 corregida (Planificador) |
-| Merges | 14, todos con el check de CI en verde |
+| Merges | 14 hasta el PR #41 (más el PR #42 de cifras y CHANGELOG), todos con el check de CI en verde |
 
 ### Qué tipos de error cometió la IA
 
