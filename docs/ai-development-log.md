@@ -6,11 +6,13 @@ Registro de cómo se usó IA para desarrollar este proyecto, qué propuso, qué 
 
 | Rol | Qué hace | Herramienta real | Qué no puede hacer |
 | --- | --- | --- | --- |
-| Planificador | Convierte requisitos en especificaciones, historias, criterios y tareas | Claude Code (modelo Claude Sonnet 5.5) | Aprobar su propio plan |
-| Implementador | Escribe código y pruebas por historia, en una rama | Claude Code | Integrar a `main` sin PR y sin CI en verde |
-| Revisor | Revisa cada diff y el resultado real de las pruebas | Claude Code, con una pasada de revisión de código por PR (habilidad `/code-review`, nivel medio) | Declarar "todo bien" sin evidencia |
-| Documentador | Escribe README, arquitectura final, guía de uso y guion de la presentación a partir del código aprobado | Claude Code | Publicar sin que la persona lo revise |
+| Planificador | Convierte requisitos en especificaciones, historias, criterios y tareas | Claude Code (modelo Claude Sonnet 5.5); para la HU21 también un agente local (`qwen2.5-coder:3b` con Ollama) | Aprobar su propio plan |
+| Implementador | Escribe código y pruebas por historia, en una rama | Claude Code; para la HU21 también el agente local | Integrar a `main` sin PR y sin CI en verde |
+| Revisor | Revisa cada diff y el resultado real de las pruebas | Claude Code, con una pasada de revisión de código por PR (habilidad `/code-review`, nivel medio); para la HU21 también el agente local | Declarar "todo bien" sin evidencia |
+| Documentador | Escribe README, arquitectura final, guía de uso y guion de la presentación a partir del código aprobado | Claude Code; para la HU21 también el agente local | Publicar sin que la persona lo revise |
 | Servicios de IA de la app (no son agentes de desarrollo) | Categorizar, priorizar alertas, interpretar preguntas y reescribir el resumen | Jev (TypeSafe AI) y Ollama local | Ejecutar SQL o escribir en la base de datos |
+
+Cada rol tiene sus instrucciones en `.claude/skills/<rol>/SKILL.md` (skills del proyecto) y `CLAUDE.md` fija las convenciones. El orquestador `herramientas/multiagentes.py` corre cada rol con un modelo local, entrega el requisito leído por MCP y guarda la salida de cada agente en `docs/trazas/<historia>/`, para que la persona la apruebe o la rechace.
 
 El servidor MCP de requisitos (`herramientas/mcp_requisitos.py`, solo lectura) entrega al Planificador la historia, sus criterios y las reglas de negocio. Se agregó al final del desarrollo: durante la construcción las especificaciones se leyeron de `docs/specs/`, y al terminar el Planificador usó el servidor para verificar las 22 historias (`docs/trazas/01_verificacion_requisitos_mcp.txt`).
 
@@ -66,19 +68,30 @@ Tiempos **medidos** (GitHub, hora UTC del 14 de diciembre de 2026): desde que se
 
 Del primer commit (22:16, hora local) a la integración de la PWA pasaron 52 minutos de reloj. Esa cifra **no incluye** la conversación previa de definición del proyecto, la escritura de la documentación final ni las pruebas manuales.
 
-Tiempo **sin IA** (estimado, no medido): unas 70 horas de trabajo (rango 50 a 90 h) para 2 100 líneas de backend, 620 de interfaz, 1 900 de pruebas, 69 criterios de aceptación con al menos una prueba que los cita, CI y documentación. Es una estimación de la persona responsable y puede ajustarse; no hay forma de medir lo que no se hizo.
+| 2026-12-14 | Implementador | HP06 | Skills de los cuatro roles, `CLAUDE.md` y el orquestador multiagente con Ollama y MCP | 4 skills, orquestador con comandos de verificación fijos y trazas por rol | Aceptado tras revisión | PR #38. Cierra el issue #37 |
+| 2026-12-14 | Revisor | HP06 | Revisar el diff del PR #38 | 6 hallazgos: el marcador de datos se podía reconstruir con caracteres repetidos, el prompt excedía el contexto del modelo, los archivos nuevos no llegaban al Revisor, los errores de MCP y de Ollama salían como traza larga, una respuesta vacía dejaba una traza vacía y faltaban pruebas | 6 corregidos | Una de las fallas permitía que texto de un archivo cerrara el bloque de datos y se leyera como instrucción |
+| 2026-12-14 | Implementador | HP05 | MCP dentro de la app y tool calling del asistente | Herramienta MCP `consultar_gastos` de solo lectura ligada al usuario; el modelo local la elige por tool calling | Aceptado tras revisión | PR #39. Cierra el issue #34. En la prueba real con `qwen2.5:3b` el modelo respondió primero con el año completo; se agregaron fechas de referencia al prompt, y «comidas» en plural no se reconocía |
+| 2026-12-14 | Revisor | HP05 | Revisar el diff del PR #39 | 7 hallazgos: 1 preexistente (categorías importadas dentro del prompt de sistema) y 6 menores (error inesperado de la herramienta daba 500, definición recalculada en cada pregunta, plural reconocido en un solo sentido, chat sin indicador de espera, espera de 90 s, pruebas faltantes) | 7 corregidos | |
+| 2026-12-14 | Planificador (local) | HU21 | Planificar la exportación a CSV con el requisito leído por MCP | Plan con carpetas inexistentes (`models/`, `schemas/`, `utils/`) y preguntas ya resueltas por las reglas | **Corregido** | Se aprobaron los criterios y las pruebas; se rechazó la estructura. Original en `docs/trazas/HU21/01_plan_original_ia.md` |
+| 2026-12-14 | Implementador (local) | HU21 | Implementar el plan aprobado | Código que no corre (`app.models` no existe), CSV escrito en disco, «neutralización» que borraba comillas, `cuenta_id` en vez del nombre, prueba con `pytest.db` inexistente | **Rechazado** | 10 problemas anotados en `02_decision_persona.md`. El código se reescribió siguiendo el plan aprobado |
+| 2026-12-14 | Revisor (local) | HU21 | Revisar el cambio con el resultado real de pytest, ruff y bandit | 6 hallazgos que afirmaban incumplimientos desmentidos por pruebas que pasan | **Rechazado** | El primer intento agotó los 15 min de espera; el segundo tardó 5 min. No vio el cuerpo de las pruebas porque el diff se recorta a 6000 caracteres |
+| 2026-12-14 | Documentador (local) | HU21 | Documentar el cambio | README inventado (PostgreSQL, SQLAlchemy, `alembic`, repositorio falso) y criterios de aceptación reescritos | **Rechazado** | Solo se aprovechó la idea de documentar el endpoint |
+| 2026-12-14 | Implementador | HU21 | Exportar movimientos a CSV | Servicio `exportador.py`, endpoint `GET /movimientos/exportar` y 15 pruebas; al probar apareció un límite (reimportar en el mismo usuario duplica lo escrito a mano) | Aceptado tras revisión | PR #41. El límite se documentó como RN-113 en lugar de ocultarlo |
+
+Tiempo **sin IA** (estimado, no medido): unas 70 horas de trabajo (rango 50 a 90 h) para 2 100 líneas de backend, 620 de interfaz, 1 900 de pruebas, 75 criterios de aceptación con al menos una prueba que los cita, CI y documentación. Es una estimación de la persona responsable y puede ajustarse; no hay forma de medir lo que no se hizo.
 
 ## Intervenciones humanas y correcciones
 
 | Concepto | Cantidad |
 | --- | --- |
-| Hallazgos del Revisor (PRs de código y de documentación) | 68 (23 importantes y 45 menores) |
-| Corregidos en el mismo PR | 65 |
+| Hallazgos del Revisor (PRs de código y de documentación) | 81: 68 hasta el PR #36, 6 del PR #38 y 7 del PR #39 |
+| Corregidos en el mismo PR | 78 |
 | Pospuestos | 3: caducidad de sesiones y tiempo de respuesta del login (un solo hallazgo, sigue pendiente), el tipo de monto como número decimal (se corrigió después en el PR #25) y el tipo gasto/ingreso al buscar una categoría (sigue pendiente) |
 | Fallos del propio Implementador detectados antes de la revisión | 5 (un booleano aceptado como monto, tres expectativas de prueba mal escritas y un error en la medición de precisión) |
 | Respuestas del Planificador corregidas por la persona | 1 (asistente y resumen eran opcionales; ya estaban comprometidos con el profesor) |
 | Decisiones y aprobaciones de la persona | 7: aprobar las especificaciones v1.0, aprobar el PR #24 y los siguientes con CI y revisión en verde, pedir Jev, pedir las funciones de uso personal, decidir que los datos reales no van al repositorio, decidir cómo se etiquetan los commits, aceptar el alcance recortado (hospedaje y envío automático fuera de esta entrega) |
-| Merges | 11, todos con el check de CI en verde |
+| Propuestas de los agentes locales rechazadas por la persona | 3 de 4 en la HU21 (Implementador, Revisor y Documentador) y 1 corregida (Planificador) |
+| Merges | 13 hasta el PR #39 (el PR #41 de la HU21 se suma al fusionarse), todos con el check de CI en verde |
 
 ### Qué tipos de error cometió la IA
 
