@@ -7,9 +7,9 @@ Aplicación web de control de gastos personales con IA, desarrollada con agentes
 
 | | |
 | --- | --- |
-| Pruebas | 312 automatizadas, cobertura 97 %, 66 de 66 criterios de aceptación con al menos una prueba que los cita ([trazabilidad](docs/trazabilidad.md)) |
-| Historias | 19 de usuario y 3 del proceso, todas cerradas con su PR ([issues](https://github.com/Ems0606/control-gastos-ia/issues?q=is%3Aissue)) |
-| Proceso | 10 Pull Requests con CI; los 9 de código y documentación pasaron por la revisión del rol Revisor antes del merge, y el de especificaciones lo aprobó la persona |
+| Pruebas | 314 automatizadas, cobertura 97 %, 69 de 69 criterios de aceptación con al menos una prueba que los cita ([trazabilidad](docs/trazabilidad.md)) |
+| Historias | 20 de usuario y 5 del proceso, todas cerradas con su PR salvo HP05 (skill propio y MCP en la app), que queda como mejora ([issues](https://github.com/Ems0606/control-gastos-ia/issues?q=is%3Aissue)) |
+| Proceso | 11 Pull Requests con CI; los 10 de código y documentación pasaron por la revisión del rol Revisor antes del merge, y el de especificaciones lo aprobó la persona |
 | IA en la app | Jev (decisiones tipadas con probabilidad) y Ollama local (filtros y redacción) |
 | MCP | Servidor de requisitos de solo lectura (`herramientas/mcp_requisitos.py`) que el Planificador usa para verificar historias y reglas |
 

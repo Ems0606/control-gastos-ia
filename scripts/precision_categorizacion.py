@@ -60,6 +60,9 @@ def main() -> int:
         print("Sin JEV_API_KEY: solo se midieron las reglas.")
     informe = ev.informe_markdown(solo_reglas, con_jev, version, prioridades, datetime.date.today().isoformat())
     destino = ev.RAIZ / "docs" / "precision-categorizacion.md"
+    if con_jev is None and destino.exists() and "Reglas + Jev (jev-" in destino.read_text(encoding="utf-8"):
+        print("No se guardó el informe: el publicado ya tiene el resultado real de Jev y esta corrida no tiene clave.")
+        return 0
     destino.write_text(informe, encoding="utf-8")
     print("Informe guardado en", destino.relative_to(ev.RAIZ))
     return 0

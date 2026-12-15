@@ -46,7 +46,7 @@ def metricas(resultados: list[dict]) -> dict:
         "exactitud": sum(r["correcto"] for r in resultados) / total if total else 0.0,
         "asignadas_solas": len(auto),
         "cobertura": len(auto) / total if total else 0.0,
-        "precision_de_lo_asignado": len(auto_ok) / len(auto) if auto else 0.0,
+        "precision_de_lo_asignado": len(auto_ok) / len(auto) if auto else None,
         "errores_sin_aviso": len(auto) - len(auto_ok),
         "a_revision": len(revision),
         "revision_con_categoria_correcta": sum(r["correcto"] for r in revision),
@@ -62,8 +62,8 @@ def por_categoria(resultados: list[dict]) -> dict[str, tuple[int, int]]:
     return {k: (v[1], v[0]) for k, v in tabla.items()}
 
 
-def porcentaje(x: float) -> str:
-    return f"{x * 100:.1f} %"
+def porcentaje(x: float | None) -> str:
+    return "sin datos" if x is None else f"{x * 100:.1f} %"
 
 
 def _tabla_metricas(m: dict) -> list[str]:
@@ -121,5 +121,9 @@ def informe_markdown(solo_reglas: list[dict], con_jev: list[dict] | None, versio
           f"- Son {n} descripciones inventadas por quien desarrolló la app; no son gastos reales ni una muestra representativa.",
           "- Las reglas generales son pocas y se escribieron mirando categorías comunes, "
           "así que su precisión se mide sobre ejemplos parecidos a ellas.",
-          "- Jev puede variar entre versiones (`jev-latest` es un alias); el resultado vale para la versión indicada.", ""]
+          "- Jev puede variar entre versiones (`jev-latest` es un alias); el resultado vale para la versión indicada.",
+          "- Las respuestas de Jev varían un poco entre corridas (la misma consulta puede dar una confianza distinta), "
+          "así que una corrida es una muestra y no un valor fijo.",
+          "- Tres de los gastos esperados son «Otros»: la app siempre los manda a revisión, de modo que cuentan como categoría correcta "
+          "pero nunca como asignados solos.", ""]
     return "\n".join(s)

@@ -171,4 +171,4 @@ Generado por `scripts/trazabilidad.py` a partir de `docs/specs/acceptance-criter
 | --- | --- |
 | AC20.1 Existe un conjunto de 50 a 100 gastos sintéticos con su categoría esperada | `test_precision.py::test_el_conjunto_etiquetado_es_valido` |
 | AC20.2 Un script mide la precisión de las reglas solas y, si hay clave, de reglas más Jev, y guarda el resultado | `test_precision.py::test_con_ia_se_mide_lo_que_la_ia_decide`<br>`test_precision.py::test_solo_reglas_nunca_asigna_mal_sin_avisar` |
-| AC20.3 El resultado se publica en la documentación con sus límites | `test_precision.py::test_el_informe_incluye_resultados_y_limites`<br>`test_precision.py::test_el_informe_publicado_corresponde_al_conjunto_actual` |
+| AC20.3 El resultado se publica en la documentación con sus límites | `test_precision.py::test_el_informe_aclara_los_limites_de_la_medicion`<br>`test_precision.py::test_el_informe_incluye_resultados_y_limites`<br>`test_precision.py::test_el_informe_publicado_corresponde_al_conjunto_actual` |

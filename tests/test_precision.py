@@ -52,7 +52,8 @@ def test_con_ia_se_mide_lo_que_la_ia_decide():  # AC20.2
 
 def test_las_metricas_no_fallan_con_listas_vacias():
     m = ev.metricas([])
-    assert m["total"] == 0 and m["exactitud"] == 0.0 and m["precision_de_lo_asignado"] == 0.0
+    assert m["total"] == 0 and m["exactitud"] == 0.0 and m["precision_de_lo_asignado"] is None
+    assert ev.porcentaje(None) == "sin datos" and ev.porcentaje(0.984) == "98.4 %"
 
 
 def test_el_informe_incluye_resultados_y_limites():  # AC20.3
@@ -86,6 +87,27 @@ def test_ningun_archivo_del_repositorio_contiene_una_clave_de_api():
             assert not patron.search(ruta.read_text(encoding="utf-8", errors="ignore")), f"posible clave en {ruta}"
 
 
-def test_el_informe_no_se_puede_confundir_con_datos_reales():
+def test_el_conjunto_etiquetado_no_trae_correos_ni_numeros_largos():
     texto = (RAIZ / "tests" / "data" / "etiquetados.csv").read_text(encoding="utf-8")
     assert "@" not in texto and not re.search(r"\d{4}", texto)  # ni correos ni números largos
+
+
+def test_el_informe_aclara_los_limites_de_la_medicion():  # AC20.3
+    texto = ev.informe_markdown(ev.evaluar(FILAS), None, None, None, "2026-12-14")
+    assert "varían un poco entre corridas" in texto and "«Otros»" in texto
+
+
+def test_correr_sin_clave_no_borra_el_resultado_real_publicado(tmp_path, monkeypatch):
+    espec = importlib.util.spec_from_file_location("precision2", RAIZ / "scripts" / "precision_categorizacion.py")
+    modulo = importlib.util.module_from_spec(espec)
+    espec.loader.exec_module(modulo)
+    informe = tmp_path / "docs" / "precision-categorizacion.md"
+    informe.parent.mkdir()
+    informe.write_text("## Reglas + Jev (jev-1.14.0)\nresultado real", encoding="utf-8")
+    monkeypatch.setattr(modulo.ev, "RAIZ", tmp_path)
+    monkeypatch.delenv("JEV_API_KEY", raising=False)
+    assert modulo.main() == 0
+    assert informe.read_text(encoding="utf-8") == "## Reglas + Jev (jev-1.14.0)\nresultado real"
+    informe.write_text("sin resultado de Jev", encoding="utf-8")  # si no había resultado real, sí se escribe
+    modulo.main()
+    assert "No se midió: no había una clave" in informe.read_text(encoding="utf-8")
