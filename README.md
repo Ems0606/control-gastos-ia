@@ -89,7 +89,7 @@ CI (GitHub Actions) corre ruff (estilo y errores sencillos), bandit (seguridad) 
 app/            backend FastAPI (routers/ y servicios/)
 web/            app web instalable (HTML, CSS y JavaScript sin dependencias)
 tests/          pruebas automatizadas
-docs/specs/     outcome, architecture, business-rules, api, data-model, acceptance-criteria
+docs/specs/     outcome, architecture, business-rules, api, data-model, acceptance-criteria, ai-log
 docs/           AI Development Log, trazabilidad, uso personal, guion de la presentación
 herramientas/   servidor MCP de requisitos (solo lectura)
 scripts/        datos de demostración, trazabilidad y verificación de requisitos por MCP
@@ -100,7 +100,7 @@ scripts/        datos de demostración, trazabilidad y verificación de requisit
 
 - [Outcome](docs/specs/outcome.md) · [Arquitectura (la enviada al profesor, la v1.0 y la final, con su comparación)](docs/specs/architecture.md) · [Reglas de negocio](docs/specs/business-rules.md)
 - [API](docs/specs/api.md) (la documentación interactiva Swagger está en `/docs` si arrancas el servidor con `DOCS_API=1`; por defecto está apagada) · [Modelo de datos](docs/specs/data-model.md) · [Historias y criterios](docs/specs/acceptance-criteria.md)
-- [AI Development Log](docs/ai-development-log.md) · [Trazabilidad](docs/trazabilidad.md)
+- [AI Development Log](docs/ai-development-log.md) · [Trazabilidad](docs/trazabilidad.md) · [Historial de cambios](CHANGELOG.md)
 
 ## Flujo multiagente (como en el Laboratorio 16)
 

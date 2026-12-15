@@ -164,10 +164,10 @@ flowchart LR
 | Resumen y consejos | Cifras y consejos por reglas; el modelo local puede reescribir | Cumplido |
 | LLM externo con la clave en `.env` | Jev (externo) con la clave en la variable de entorno `JEV_API_KEY`, más Ollama local. `.env` está en `.gitignore`, pero la app no lo carga sola | Cambió y se amplió |
 | Base de datos SQLite o PostgreSQL | SQLite | Cumplido (PostgreSQL no) |
-| Requisitos: GitHub Issues e historias de usuario | 25 issues, 24 cerrados (queda abierto HP05, una mejora) | Cumplido |
+| Requisitos: GitHub Issues e historias de usuario | 27 issues, todos cerrados (21 historias de usuario y 6 del proceso) | Cumplido |
 | Diseño: draw.io o Mermaid, diseño de la API | Mermaid y `docs/specs/api.md` | Cumplido |
-| Código: agente de IA y Git, una rama por historia | Una rama por **bloque** de historias (6 ramas para 19 historias) | Parcial |
-| Pruebas: pytest y gastos etiquetados | pytest (314 pruebas) y 63 gastos sintéticos etiquetados a mano. Precisión medida con Jev real: **100 % de lo asignado solo** y 98,4 % de exactitud final (`docs/precision-categorizacion.md`) | Cumplido |
+| Código: agente de IA y Git, una rama por historia | Una rama por **bloque** de historias (14 ramas y 14 Pull Requests para 21 historias) | Parcial |
+| Pruebas: pytest y gastos etiquetados | pytest (405 pruebas) y 63 gastos sintéticos etiquetados a mano. Precisión medida con Jev real: **100 % de lo asignado solo** y 98,4 % de exactitud final (`docs/precision-categorizacion.md`) | Cumplido |
 | Revisión: ruff, bandit y pull request | Pull request y revisión del Revisor; **ruff y bandit corren en cada pull request** (`ruff.toml`, `requirements-dev.txt`). Bandit no reporta problemas; 4 consultas SQL del panel llevan una exclusión justificada | Cumplido |
 | Documentación: Markdown y Swagger | Markdown y Swagger en `/docs` (FastAPI lo genera). Está apagado por defecto y se activa con `DOCS_API=1`, porque carga scripts de un CDN en el mismo origen que la app | Cumplido |
 | Revisión humana que aprueba, corrige o rechaza | Aprobación de las especificaciones y del primer PR; después, aprobación permanente si CI y revisión estaban en verde | Cumplido con salvedad |

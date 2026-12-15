@@ -1,0 +1,23 @@
+# Historial de cambios
+
+Cada cambio entró a `main` por un Pull Request con CI en verde y revisión. El detalle de cada uno (qué propuso la IA, qué se corrigió) está en el [AI Development Log](docs/ai-development-log.md); el historial completo, en `git log`.
+
+| PR | Fecha de merge | Cambio | Rama |
+| --- | --- | --- | --- |
+| #23 | 2026-12-14 | Especificaciones v1.0 | `docs/especificaciones` |
+| #24 | 2026-12-14 | HU01, HU02, HU17: usuarios, sesiones y cuentas | `feat/hu01-02-17-usuarios-cuentas` |
+| #25 | 2026-12-14 | HU03-06, HU10, HU11: movimientos, transferencias, compartidos y reembolsos | `feat/hu03-06-10-11-movimientos` |
+| #26 | 2026-12-14 | HU07, HU08, HU09: importación segura y categorización con IA | `feat/hu07-08-09-importacion-categorizacion` |
+| #27 | 2026-12-14 | HU12, HU13, HU14: presupuestos, panel y alertas | `feat/hu12-13-14-presupuestos-panel-alertas` |
+| #28 | 2026-12-14 | HU15, HU16, HU19: asistente, resumen con consejos y prioridad de alertas | `feat/hu15-16-19-asistente-resumen-prioridad` |
+| #29 | 2026-12-14 | HU18: app web instalable para el celular (PWA) | `feat/hu18-pwa-movil` |
+| #30 | 2026-12-14 | Documentación final, trazabilidad y servidor MCP de requisitos | `docs/documentacion-final` |
+| #31 | 2026-12-14 | Arquitectura: diagrama enviado como original, comparación y Swagger sin bloqueo | `docs/arquitectura-enviada` |
+| #35 | 2026-12-15 | HP04: ruff y bandit en la revisión y en CI | `feat/hp04-ruff-bandit` |
+| #36 | 2026-12-15 | HU20: gastos etiquetados, precisión de la categorización y prueba real con Jev | `feat/hu20-precision-categorizacion` |
+| #38 | 2026-12-15 | HP06: skills de los cuatro roles y orquestador multiagente local | `feat/hp06-multiagentes-skills` |
+| #39 | 2026-12-15 | HP05: MCP dentro de la app y tool calling del asistente | `feat/hp05-mcp-en-la-app` |
+| #41 | 2026-12-15 | HU21: exportar movimientos a CSV (flujo multiagente local) | `feat/hu21-exportar-con-multiagentes` |
+| #42 | 2026-12-15 | Checklist final: cifras al día, CHANGELOG y spec ai-log | `docs/checklist-final` |
+
+Los commits de trabajo de un agente llevan el prefijo `[agente:rol]`; los demás son decisiones o aprobaciones de la persona responsable.
