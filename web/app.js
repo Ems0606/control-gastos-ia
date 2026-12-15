@@ -460,10 +460,13 @@ const formularios = {
   },
   async pregunta(f) {
     const texto = f.pregunta.value.trim(); estado.chat.push({ yo: true, texto });
+    estado.chat.push({ yo: false, texto: "Pensando… (con el modelo local puede tardar hasta un minuto)" });
+    const espera = estado.chat.length - 1;
+    await pintar();  // muestra la pregunta y la burbuja de espera mientras llega la respuesta
     try {
       const d = await api("/asistente/preguntar", { metodo: "POST", cuerpo: { pregunta: texto, fecha: hoyISO() } });
-      estado.chat.push({ yo: false, texto: d.respuesta, items: d.movimientos });
-    } catch (e) { estado.chat.push({ yo: false, texto: e.message }); }
+      estado.chat[espera] = { yo: false, texto: d.respuesta, items: d.movimientos };
+    } catch (e) { estado.chat[espera] = { yo: false, texto: e.message }; }
     await pintar();
   },
   async importar(f) {

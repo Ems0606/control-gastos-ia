@@ -110,7 +110,7 @@ def ollama_responde(mensaje):
     def h(req):
         cuerpo = json.loads(req.content)
         assert cuerpo["tools"] == consultas_mcp.definicion_para_ollama()  # la definición sale del servidor MCP
-        assert cuerpo["messages"][1] == {"role": "user", "content": "pregunta"} and cuerpo["stream"] is False
+        assert "pregunta" in cuerpo["messages"][1]["content"] and cuerpo["stream"] is False
         return httpx.Response(200, json={"message": mensaje})
     return asistente.InterpreteOllama(cliente=httpx.Client(transport=httpx.MockTransport(h)))
 
@@ -149,3 +149,29 @@ def test_lo_que_pide_el_modelo_se_valida_antes_de_ejecutarse(db, datos):
     with pytest.raises(asistente.PreguntaFueraDeAlcance):
         asistente.preguntar(db, datos, "háblame del clima", date(2026, 12, 15), interprete=Malo())
     assert db.execute("SELECT COUNT(*) FROM movimiento").fetchone()[0] == 3
+
+
+def test_un_fallo_inesperado_de_la_herramienta_se_informa_con_un_error_claro(db, datos, monkeypatch):
+    def revienta(db_, usuario_id, filtro):
+        raise RuntimeError("fallo interno")
+    monkeypatch.setattr(asistente, "ejecutar", revienta)
+    with pytest.raises(consultas_mcp.ErrorDeConsulta, match="no se pudo ejecutar"):
+        consultas_mcp.consultar(db, datos, FILTRO)
+    with pytest.raises(asistente.PreguntaFueraDeAlcance, match="no se pudo ejecutar"):
+        asistente.preguntar(db, datos, "cuánto gasté este mes", date(2026, 12, 15))
+
+
+def test_la_definicion_de_la_herramienta_se_calcula_una_sola_vez(monkeypatch):
+    consultas_mcp._definicion_en_cache.cache_clear()
+    llamadas = []
+    original = consultas_mcp._definicion_async
+
+    async def contada():
+        llamadas.append(1)
+        return await original()
+
+    monkeypatch.setattr(consultas_mcp, "_definicion_async", contada)
+    a, b = consultas_mcp.definicion_para_ollama(), consultas_mcp.definicion_para_ollama()
+    assert a == b and len(llamadas) == 1
+    a.append("modificada")  # cambiar la copia no afecta a la siguiente consulta
+    assert len(consultas_mcp.definicion_para_ollama()) == 1

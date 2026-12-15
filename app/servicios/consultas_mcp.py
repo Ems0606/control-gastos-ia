@@ -6,6 +6,7 @@ no puede devolver datos de otra persona aunque el filtro lo pida. La herramienta
 (operación permitida, categoría existente, fechas reales) y ejecuta una consulta parametrizada.
 """
 import asyncio
+import functools
 import json
 
 from mcp import Client
@@ -46,7 +47,10 @@ async def _consultar_async(db, usuario_id: int, filtro: dict) -> dict:
     async with Client(crear_servidor(db, usuario_id)) as cliente:
         r = await cliente.call_tool(NOMBRE_HERRAMIENTA, {k: filtro[k] for k in ("operacion", "tipo", "categoria", "desde", "hasta")})
         if r.is_error:
-            raise ErrorDeConsulta(_texto(r) or "La consulta fue rechazada")
+            mensaje = _texto(r)
+            if not mensaje or mensaje.startswith("Error executing tool"):  # fallo interno: no se muestra el detalle
+                mensaje = "La consulta no se pudo ejecutar"
+            raise ErrorDeConsulta(mensaje)
         return json.loads(_texto(r))
 
 
@@ -58,11 +62,13 @@ def consultar(db, usuario_id: int, filtro: dict) -> dict:
     """Ejecuta el filtro (ya validado) a través de la herramienta MCP."""
     try:
         return asyncio.run(_consultar_async(db, usuario_id, filtro))
-    except* ErrorDeConsulta as grupo:  # el cliente MCP envuelve los errores en grupos (a veces anidados)
-        error = grupo
+    except Exception as e:
+        error = e
         while isinstance(error, BaseExceptionGroup):
             error = error.exceptions[0]
-        raise error from None
+        if isinstance(error, ErrorDeConsulta):
+            raise error from None
+        raise ErrorDeConsulta("La consulta no se pudo ejecutar") from None
 
 
 async def _definicion_async() -> list[dict]:
@@ -72,6 +78,14 @@ async def _definicion_async() -> list[dict]:
                 for t in herramientas]
 
 
+@functools.lru_cache(maxsize=1)
+def _definicion_en_cache() -> str:
+    return json.dumps(asyncio.run(_definicion_async()))
+
+
 def definicion_para_ollama() -> list[dict]:
-    """La definición de la herramienta MCP en el formato de tool calling de Ollama (la misma fuente de verdad)."""
-    return asyncio.run(_definicion_async())
+    """La definición de la herramienta MCP en el formato de tool calling de Ollama (la misma fuente de verdad).
+
+    Nunca cambia mientras corre la app, por eso se calcula una vez.
+    """
+    return json.loads(_definicion_en_cache())
