@@ -34,6 +34,8 @@ def test_las_exclusiones_de_bandit_tienen_justificacion():
     for archivo in (RAIZ / "app").rglob("*.py"):
         if archivo.name != "panel.py":
             assert "nosec" not in archivo.read_text(encoding="utf-8"), archivo
+    orquestador = (RAIZ / "herramientas" / "multiagentes.py").read_text(encoding="utf-8")
+    assert orquestador.count("# nosec B404") == 1 and "listas fijas de argumentos (sin shell)" in orquestador
 
 
 def test_las_versiones_de_las_herramientas_de_revision_estan_fijas():
