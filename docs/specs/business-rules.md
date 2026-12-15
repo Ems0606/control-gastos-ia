@@ -68,6 +68,12 @@ Versión 1.0. Cada regla tiene un identificador que usan los criterios de acepta
 - **RN-82** Las claves (API de Jev u otras) se leen de variables de entorno y nunca se guardan en el repositorio.
 - **RN-83** Los datos del repositorio, de las pruebas y de la demostración son sintéticos.
 
+## Exportación
+
+- **RN-110** La exportación usa el mismo formato que la importación (RN-40): columnas `Date, Account, Category, Subcategory, Note, Amount, Income/Expense, Description`, separadas por coma, fechas `mm/dd/aaaa`, montos con punto y 2 decimales, y `Income/Expense` con `Expenses`, `Income`, `Transfer-Out` o `Transfer-In`. Las transferencias salen como su par (salida y entrada).
+- **RN-111** Todo texto exportado que empiece con `=`, `+`, `-` o `@` (o con tabulación o retorno de carro) se precede de una comilla simple `'`, para que una hoja de cálculo no lo ejecute como fórmula. El monto no se modifica.
+- **RN-112** La exportación solo incluye movimientos del usuario autenticado que no estén eliminados, ordenados por fecha y luego por identificador.
+
 ## Alertas (decide el código)
 
 - **RN-90** `inusual`: un gasto cuyo gasto propio supera la media de su categoría + 3 desviaciones estándar, con al menos 5 gastos previos en la categoría.
