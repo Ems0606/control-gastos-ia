@@ -11,6 +11,7 @@ Versión 1.0. Formato JSON. Autenticación con cabecera `Authorization: Bearer <
 | `GET /cuentas`, `POST /cuentas` | Lista y crea cuentas con saldo | RN-20, RN-21, RN-22 |
 | `PATCH /cuentas/{id}` | Renombra o cambia el saldo inicial | |
 | `GET /categorias`, `POST /categorias` | Categorías y subcategorías | |
+| `GET /movimientos/exportar` | Descarga los movimientos del usuario como CSV (`text/csv`); filtros opcionales `desde` y `hasta` en `AAAA-MM-DD`; 400 si una fecha es inválida o el rango está invertido | RN-110 a RN-113 |
 | `GET /movimientos` | Busca con `q`, `desde`, `hasta`, `categoria`, `cuenta`, `tipo` | RN-33 |
 | `POST /movimientos` | Crea gasto o ingreso | RN-01 a RN-03, RN-30, RN-31, RN-50 a RN-54, RN-60 |
 | `POST /movimientos/frase` | Crea un gasto desde una frase | RN-32 |

@@ -2,7 +2,7 @@
 
 Generado por `scripts/trazabilidad.py` a partir de `docs/specs/acceptance-criteria.md` y de los comentarios `ACxx.y` en `tests/`.
 
-**Criterios de aceptación con al menos una prueba que los cita: 70 de 70.** Citar un criterio no demuestra por sí solo que se verifique bien; por eso cada PR pasó además por la revisión del Revisor.
+**Criterios de aceptación con al menos una prueba que los cita: 75 de 75.** Citar un criterio no demuestra por sí solo que se verifique bien; por eso cada PR pasó además por la revisión del Revisor.
 
 ## HU01: Como usuario, quiero registrarme e iniciar sesión, para que mis datos sean solo míos.
 
@@ -173,3 +173,13 @@ Generado por `scripts/trazabilidad.py` a partir de `docs/specs/acceptance-criter
 | AC20.1 Existe un conjunto de 50 a 100 gastos sintéticos con su categoría esperada | `test_precision.py::test_el_conjunto_etiquetado_es_valido` |
 | AC20.2 Un script mide la precisión de las reglas solas y, si hay clave, de reglas más Jev, y guarda el resultado | `test_precision.py::test_con_ia_se_mide_lo_que_la_ia_decide`<br>`test_precision.py::test_solo_reglas_nunca_asigna_mal_sin_avisar` |
 | AC20.3 El resultado se publica en la documentación con sus límites | `test_precision.py::test_el_informe_aclara_los_limites_de_la_medicion`<br>`test_precision.py::test_el_informe_incluye_resultados_y_limites`<br>`test_precision.py::test_el_informe_publicado_corresponde_al_conjunto_actual` |
+
+## HU21: Como usuario, quiero exportar mis movimientos a un archivo CSV, para guardarlos o abrirlos en una hoja de cálculo.
+
+| Criterio | Pruebas |
+| --- | --- |
+| AC21.1 `GET /movimientos/exportar` devuelve un CSV con el encabezado `Date, Account, Category, Subcategory, Note, Amount, Income/Expense, Description`, el mismo formato que acepta la importación | `test_exportador.py::test_el_csv_tiene_el_encabezado_de_la_importacion_y_las_filas_en_su_formato` |
+| AC21.2 Solo incluye los movimientos del usuario que no están eliminados, dentro del rango `desde` y `hasta` si se indica | `test_exportador.py::test_solo_incluye_movimientos_del_usuario_y_no_eliminados` |
+| AC21.3 Un texto que empieza con `=`, `+`, `-` o `@` se neutraliza para que una hoja de cálculo no lo ejecute como fórmula | `test_exportador.py::test_los_textos_que_parecen_formula_se_neutralizan` |
+| AC21.4 Exportar y volver a importar el archivo en el usuario de otra persona reproduce los mismos movimientos, y volver a importarlo en ese usuario no duplica lo ya importado | `test_exportador.py::test_exportar_e_importar_en_otro_usuario_reproduce_los_movimientos` |
+| AC21.5 Una fecha inválida o un rango invertido da error 400 | `test_exportador.py::test_fechas_invalidas_o_rango_invertido_dan_400` |

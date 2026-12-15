@@ -46,6 +46,8 @@ Si tienes un proceso que te entrega cada día un archivo de movimientos para otr
 2. En la app: **Más → Importar archivo** y elige el `.tsv`.
 3. La importación no duplica lo que ya cargaste; crea las cuentas y categorías que falten y enlaza las transferencias `Transfer-Out` / `Transfer-In`.
 
+Para sacar tus datos, `GET /movimientos/exportar` (con `desde` y `hasta` opcionales, en `AAAA-MM-DD`) descarga un CSV con el mismo formato. Sirve de respaldo y para llevar los datos a otro usuario o a una hoja de cálculo. No lo reimportes en el mismo usuario: lo que escribiste a mano no tiene huella de importación y se duplicaría (RN-113).
+
 Qué cambia y qué no con ese proceso:
 
 | Quieres | ¿Se puede hoy? |

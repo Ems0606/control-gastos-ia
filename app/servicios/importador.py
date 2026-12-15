@@ -84,6 +84,11 @@ def _cuenta(db, usuario_id: int, nombre: str, creadas: set) -> int:
     return cur.lastrowid
 
 
+def _sin_neutralizar(texto: str) -> str:
+    """Deshace la comilla que la exportación antepone a un texto que parece fórmula (RN-111)."""
+    return texto[1:] if len(texto) > 1 and texto[0] == "'" and texto[1] in "=+-@" else texto
+
+
 def leer(contenido: bytes) -> list[tuple[int, dict]]:
     """Devuelve [(número de línea, fila)]. Lanza ArchivoInvalido si el encabezado no sirve."""
     try:
@@ -104,7 +109,7 @@ def leer(contenido: bytes) -> list[tuple[int, dict]]:
         linea = lector.line_num
         if not any(c.strip() for c in campos):
             continue
-        filas.append((linea, {k: (campos[i].strip() if i < len(campos) else "") for i, k in enumerate(encabezado)}))
+        filas.append((linea, {k: _sin_neutralizar(campos[i].strip() if i < len(campos) else "") for i, k in enumerate(encabezado)}))
         if len(filas) > MAX_FILAS:
             raise ArchivoInvalido(f"El archivo supera el máximo de {MAX_FILAS} filas")
     return filas

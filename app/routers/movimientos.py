@@ -1,12 +1,12 @@
 """HU03 a HU06, HU10 y HU11: movimientos, frase rápida, transferencias, compartidos y reembolsos."""
 import re
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, StrictBool, StrictInt
 
 from app.deps import get_db, usuario_actual
 from app.dinero import Monto, MontoInvalido, a_centavos
-from app.servicios import alertas, ia
+from app.servicios import alertas, exportador, ia
 from app.servicios import categorizacion as cat
 from app.servicios import movimientos as mov
 
@@ -134,6 +134,19 @@ def desde_frase(f: Frase, usuario=Depends(usuario_actual), db=Depends(get_db)):
     nuevo = MovimientoNuevo(cuenta_id=f.cuenta_id, tipo=tipo, monto=monto / 100, descripcion=desc, fecha=f.fecha)
     fecha = mov.validar_fecha(f.fecha)
     return mov.salida(db, _insertar(db, usuario["id"], nuevo, monto, desc, fecha))
+
+
+@router.get("/movimientos/exportar")
+def exportar(desde: str | None = None, hasta: str | None = None, usuario=Depends(usuario_actual), db=Depends(get_db)):
+    """HU21: descarga los movimientos del usuario como CSV (mismo formato que la importación)."""
+    desde = mov.validar_fecha(desde) if desde else None
+    hasta = mov.validar_fecha(hasta) if hasta else None
+    if desde and hasta and desde > hasta:
+        raise HTTPException(400, "La fecha inicial no puede ser posterior a la final")
+    # BOM para que Excel lea bien los acentos; la importación lo acepta (utf-8-sig).
+    contenido = "\ufeff" + exportador.exportar(db, usuario["id"], desde, hasta)
+    return Response(contenido.encode("utf-8"), media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": 'attachment; filename="movimientos.csv"', "Cache-Control": "no-store"})
 
 
 @router.get("/movimientos")
