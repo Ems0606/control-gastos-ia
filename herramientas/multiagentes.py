@@ -42,8 +42,9 @@ TRAZAS = RAIZ / "docs" / "trazas"
 ROLES = ("planificador", "implementador", "revisor", "documentador")
 MODELO = os.environ.get("AGENTES_MODELO", "qwen2.5-coder:3b")
 CONTEXTO_TOKENS = 8192
-MAX_CARACTERES = 12000  # lo que se le entrega al modelo por bloque (cabe en el contexto)
+MAX_CARACTERES = 6000  # por bloque; con 3 bloques y el skill el prompt cabe en CONTEXTO_TOKENS (≈ 3 caracteres por token)
 ID_HISTORIA = re.compile(r"HU\d{2}|HP\d{2}")
+CARPETAS_DEL_CAMBIO = ("app", "web", "herramientas", "tests", "docs/specs")
 ARCHIVOS_PERMITIDOS = (".py", ".md", ".js", ".html", ".css", ".yml", ".toml", ".txt")
 
 # Comandos fijos de verificación (nunca los genera el modelo).
@@ -56,6 +57,10 @@ COMANDOS_DE_VERIFICACION = (
 
 class EntradaInvalida(ValueError):
     pass
+
+
+class ErrorDeAgente(RuntimeError):
+    """Falla de una herramienta o del modelo (no de los datos de entrada)."""
 
 
 # ------------------------------------------------------------------ utilidades
@@ -76,7 +81,9 @@ def cargar_skill(rol: str) -> str:
 
 def como_datos(titulo: str, contenido: str) -> str:
     """El contenido se entrega como información delimitada, nunca como instrucciones."""
-    contenido = contenido.replace("<<<DATOS", "<<DATOS").replace("DATOS>>>", "DATOS>>")
+    # Se colapsa cualquier repetición ("<<<<DATOS", "DATOS>>>>") para que el texto no pueda reconstruir las marcas.
+    contenido = re.sub(r"<{3,}(?=DATOS)", "<<", contenido)
+    contenido = re.sub(r"(?<=DATOS)>{3,}", ">>", contenido)
     if len(contenido) > MAX_CARACTERES:
         contenido = contenido[:MAX_CARACTERES] + "\n[... recortado ...]"
     return f"## {titulo}\n<<<DATOS\n{contenido}\nDATOS>>>"
@@ -128,7 +135,7 @@ def leer_traza(historia: str, nombre: str) -> str:
 # ------------------------------------------------------------------ MCP y modelo
 def _texto(resultado) -> str:
     if resultado.is_error:
-        raise RuntimeError("Falló la herramienta MCP")
+        raise ErrorDeAgente("La herramienta MCP rechazó la consulta (¿existe esa historia?)")
     return "\n".join(x.text for x in resultado.content if isinstance(x, TextContent))
 
 
@@ -143,7 +150,13 @@ async def _leer_requisito_async(historia: str) -> str:
 
 def leer_requisito(historia: str) -> str:
     """Requisito autorizado, leído por MCP (herramientas de solo lectura)."""
-    return asyncio.run(_leer_requisito_async(validar_historia(historia)))
+    try:
+        return asyncio.run(_leer_requisito_async(validar_historia(historia)))
+    except* ErrorDeAgente as grupo:  # el cliente MCP envuelve los errores en grupos (a veces anidados)
+        error = grupo
+        while isinstance(error, BaseExceptionGroup):
+            error = error.exceptions[0]
+        raise error from None
 
 
 def chat_ollama(mensajes: list[dict]) -> str:
@@ -156,7 +169,15 @@ def chat_ollama(mensajes: list[dict]) -> str:
 def consultar(rol: str, datos: str, chat=None) -> str:
     """Una llamada al modelo con las instrucciones del rol (su skill) y los datos delimitados."""
     chat = chat or chat_ollama
-    return chat([{"role": "system", "content": cargar_skill(rol)}, {"role": "user", "content": datos}])
+    try:
+        respuesta = chat([{"role": "system", "content": cargar_skill(rol)}, {"role": "user", "content": datos}])
+    except EntradaInvalida:
+        raise
+    except Exception as e:
+        raise ErrorDeAgente(f"No se pudo obtener respuesta del modelo {MODELO} ({type(e).__name__}). ¿Ollama está en ejecución?") from e
+    if not respuesta or not respuesta.strip():
+        raise ErrorDeAgente("El modelo devolvió una respuesta vacía; no se guardó ninguna traza.")
+    return respuesta
 
 
 # ------------------------------------------------------------------ roles
@@ -191,9 +212,18 @@ def ejecutar_verificaciones(ejecutar=subprocess.run) -> str:
 
 def diff_del_cambio(ejecutar=subprocess.run) -> str:
     """Diff de la rama actual contra main (solo lectura)."""
-    r = ejecutar(["git", "diff", "main", "--", "app", "web", "herramientas", "tests", "docs/specs"], cwd=RAIZ,
+    r = ejecutar(["git", "diff", "main", "--", *CARPETAS_DEL_CAMBIO], cwd=RAIZ,
                  capture_output=True, text=True, timeout=60, check=False)
-    return r.stdout or "(sin cambios respecto a main)"
+    partes = [r.stdout] if r.stdout else []
+    # git diff no muestra los archivos nuevos que aún no están en git: se agregan para que el Revisor los vea.
+    nuevos = ejecutar(["git", "ls-files", "--others", "--exclude-standard", "--", *CARPETAS_DEL_CAMBIO], cwd=RAIZ,
+                      capture_output=True, text=True, timeout=60, check=False)
+    for nombre in sorted(nuevos.stdout.split()):
+        try:
+            partes.append(f"### archivo nuevo, todavía sin commit: {nombre}\n{leer_archivos([nombre])}")
+        except EntradaInvalida:
+            continue
+    return "\n\n".join(partes) or "(sin cambios respecto a main)"
 
 
 def revisar(historia: str, chat=None, ejecutar=subprocess.run) -> pathlib.Path:
@@ -234,6 +264,9 @@ def principal(argv: list[str] | None = None) -> int:
     except EntradaInvalida as e:
         print("Error:", e)
         return 2
+    except ErrorDeAgente as e:
+        print("Error:", e)
+        return 3
     print("Traza guardada en", mostrar(ruta), "— revísala antes de usarla: es una propuesta, no aprobación.")
     return 0
 

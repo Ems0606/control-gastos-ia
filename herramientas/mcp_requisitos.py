@@ -9,6 +9,7 @@ import pathlib
 import re
 
 from mcp.server import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 SPEC = RAIZ / "docs" / "specs"
@@ -46,10 +47,10 @@ def listar_historias() -> str:
 def requisito_historia(historia: str) -> str:
     """Devuelve la historia, sus criterios de aceptación y las reglas de negocio citadas. Ejemplo: HU07."""
     if not ID_HISTORIA.fullmatch(historia):
-        raise ValueError("Identificador inválido. Use HU01 a HU19 o HP01 a HP03.")
+        raise ToolError("Identificador inválido. Use HU01 a HU19 o HP01 a HP03.")
     filas = _filas_de_historias()
     if historia not in filas:
-        raise ValueError(f"No existe la historia {historia}.")
+        raise ToolError(f"No existe la historia {historia}.")
     c = filas[historia]
     texto = f"{historia}: {c[0]}\nCriterios: {c[2] if historia.startswith('HU') else c[1]}"
     reglas = c[3] if historia.startswith("HU") and len(c) > 3 else ""
@@ -62,8 +63,8 @@ def requisito_historia(historia: str) -> str:
 def regla_de_negocio(regla: str) -> str:
     """Devuelve el texto de una regla de negocio. Ejemplo: RN-42."""
     if not ID_REGLA.fullmatch(regla):
-        raise ValueError("Identificador inválido. Use el formato RN-42.")
+        raise ToolError("Identificador inválido. Use el formato RN-42.")
     for linea in _leer("business-rules.md").splitlines():
         if linea.startswith(f"- **{regla}**"):
             return linea[2:]
-    raise ValueError(f"No existe la regla {regla}.")
+    raise ToolError(f"No existe la regla {regla}.")
