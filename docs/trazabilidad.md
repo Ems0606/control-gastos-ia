@@ -2,7 +2,7 @@
 
 Generado por `scripts/trazabilidad.py` a partir de `docs/specs/acceptance-criteria.md` y de los comentarios `ACxx.y` en `tests/`.
 
-**Criterios de aceptación con al menos una prueba que los cita: 69 de 69.** Citar un criterio no demuestra por sí solo que se verifique bien; por eso cada PR pasó además por la revisión del Revisor.
+**Criterios de aceptación con al menos una prueba que los cita: 70 de 70.** Citar un criterio no demuestra por sí solo que se verifique bien; por eso cada PR pasó además por la revisión del Revisor.
 
 ## HU01: Como usuario, quiero registrarme e iniciar sesión, para que mis datos sean solo míos.
 
@@ -60,7 +60,7 @@ Generado por `scripts/trazabilidad.py` a partir de `docs/specs/acceptance-criter
 | Criterio | Pruebas |
 | --- | --- |
 | AC07.1 Importa filas válidas | `test_importacion.py::test_importa_el_archivo_de_ejemplo` |
-| AC07.2 Omite duplicados (misma huella) | `test_importacion.py::test_importar_dos_veces_no_duplica`<br>`test_mcp.py::test_requisito_de_una_historia_incluye_criterios_y_reglas` |
+| AC07.2 Omite duplicados (misma huella) | `test_importacion.py::test_importar_dos_veces_no_duplica`<br>`test_mcp.py::test_requisito_de_una_historia_incluye_criterios_y_reglas`<br>`test_multiagentes.py::test_el_requisito_se_lee_por_mcp_con_sus_reglas`<br>`test_multiagentes.py::test_implementar_requiere_el_plan_y_solo_lee_archivos_del_proyecto`<br>(+2 más) |
 | AC07.3 Reporta filas inválidas con su línea sin detener la carga | `test_importacion.py::test_filas_invalidas_se_reportan_con_su_linea` |
 | AC07.4 Crea las cuentas y categorías que falten | `test_importacion.py::test_importa_el_archivo_de_ejemplo` |
 | AC07.5 Importar dos veces el mismo archivo no duplica | `test_importacion.py::test_importar_dos_veces_no_duplica` |
@@ -134,6 +134,7 @@ Generado por `scripts/trazabilidad.py` a partir de `docs/specs/acceptance-criter
 | AC15.2 La cifra sale de una consulta del backend | `test_asistente.py::test_ejemplo_del_enunciado_cuanto_gaste_en_transporte_el_mes_pasado` |
 | AC15.3 Una pregunta fuera de alcance se rechaza | `test_asistente.py::test_pregunta_fuera_de_alcance_se_rechaza` |
 | AC15.4 Un filtro inválido del modelo no se ejecuta | `test_asistente.py::test_un_filtro_invalido_no_se_ejecuta` |
+| AC15.5 La consulta se ejecuta a través de una herramienta MCP de solo lectura ligada al usuario autenticado | `test_consultas_mcp.py::test_el_servidor_expone_una_sola_herramienta_de_consulta`<br>`test_consultas_mcp.py::test_la_herramienta_solo_ve_los_datos_del_usuario_para_el_que_se_creo`<br>`test_consultas_mcp.py::test_preguntar_ejecuta_la_consulta_a_traves_de_la_herramienta_mcp` |
 
 ## HU16: Como usuario, quiero un resumen con consejos de ahorro.
 

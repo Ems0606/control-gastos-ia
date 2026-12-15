@@ -11,7 +11,7 @@ Aplicación web de control de gastos personales con IA, desarrollada con agentes
 | Historias | 20 de usuario y 5 del proceso, todas cerradas con su PR salvo HP05 (skill propio y MCP en la app), que queda como mejora ([issues](https://github.com/Ems0606/control-gastos-ia/issues?q=is%3Aissue)) |
 | Proceso | 11 Pull Requests con CI; los 10 de código y documentación pasaron por la revisión del rol Revisor antes del merge, y el de especificaciones lo aprobó la persona |
 | IA en la app | Jev (decisiones tipadas con probabilidad) y Ollama local (filtros y redacción) |
-| MCP | Servidor de requisitos de solo lectura (`herramientas/mcp_requisitos.py`) que el Planificador usa para verificar historias y reglas |
+| MCP | Dos servidores de solo lectura: el de requisitos (`herramientas/mcp_requisitos.py`, lo lee el orquestador multiagente) y el de consultas de la app (`app/servicios/consultas_mcp.py`), por el que pasa el asistente |
 
 ## Qué hace
 
@@ -100,6 +100,19 @@ scripts/        datos de demostración, trazabilidad y verificación de requisit
 - [Outcome](docs/specs/outcome.md) · [Arquitectura (la enviada al profesor, la v1.0 y la final, con su comparación)](docs/specs/architecture.md) · [Reglas de negocio](docs/specs/business-rules.md)
 - [API](docs/specs/api.md) (la documentación interactiva Swagger está en `/docs` si arrancas el servidor con `DOCS_API=1`; por defecto está apagada) · [Modelo de datos](docs/specs/data-model.md) · [Historias y criterios](docs/specs/acceptance-criteria.md)
 - [AI Development Log](docs/ai-development-log.md) · [Trazabilidad](docs/trazabilidad.md)
+
+## Flujo multiagente (como en el Laboratorio 16)
+
+Cada rol es un agente con sus propias instrucciones, que viven en `.claude/skills/<rol>/SKILL.md` (los usa Claude Code como skills del proyecto y el orquestador local como instrucciones del agente). `herramientas/multiagentes.py` corre los roles con un modelo local (Ollama), lee el requisito por MCP y deja una traza por rol en `docs/trazas/<historia>/`:
+
+```
+python herramientas/multiagentes.py planificar HU21
+python herramientas/multiagentes.py implementar HU21 --archivos app/routers/movimientos.py
+python herramientas/multiagentes.py revisar HU21
+python herramientas/multiagentes.py documentar HU21
+```
+
+Los agentes proponen y la persona decide: el orquestador solo escribe trazas, sus comandos de verificación son fijos y el Revisor recibe el resultado real de pytest, ruff y bandit.
 
 ## Cómo se desarrolló (resumen)
 

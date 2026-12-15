@@ -79,4 +79,5 @@ Versión 1.0. Cada regla tiene un identificador que usan los criterios de acepta
 
 - **RN-100** El asistente traduce la pregunta a un filtro estructurado `{operacion, categoria?, desde?, hasta?, cuenta?}` con operaciones permitidas `suma`, `conteo`, `lista`, `promedio`. Un filtro inválido o una pregunta fuera de alcance se rechaza con un mensaje claro.
 - **RN-101** La respuesta numérica sale de una consulta parametrizada del backend, no del modelo.
+- **RN-103** La consulta del asistente se ejecuta a través de una herramienta MCP de **solo lectura** (`consultar_gastos`) creada para el usuario autenticado: no puede ver datos de otro usuario, valida el filtro por su cuenta y no tiene operaciones de escritura. Cuando el modelo local interviene, elige esa herramienta por tool calling y su definición sale del propio servidor MCP.
 - **RN-102** El resumen periódico usa solo cifras calculadas por el sistema; el modelo no inventa montos.

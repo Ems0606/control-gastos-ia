@@ -1,3 +1,4 @@
+import json
 from datetime import date
 
 import httpx
@@ -163,11 +164,11 @@ def test_la_salida_invalida_del_llm_se_rechaza(db):
             asistente.preguntar(db, 1, "háblame del clima", date(2026, 12, 15), interprete=InterpreteFalso(malo))
 
 
-def test_interprete_ollama_con_transporte_simulado():
+def test_interprete_ollama_acepta_argumentos_en_texto_json_como_respaldo():
     def h(req):
         import json
         cuerpo = json.loads(req.content)
-        assert cuerpo["format"] == "json" and cuerpo["messages"][1]["content"] == "pregunta rara"
+        assert cuerpo["tools"][0]["function"]["name"] == "consultar_gastos" and cuerpo["messages"][1]["content"] == "pregunta rara"
         return httpx.Response(200, json={"message": {"content": '{"operacion": "suma", "desde": "2026-01-01", "hasta": "2026-01-31"}'}})
     llm = asistente.InterpreteOllama(cliente=httpx.Client(transport=httpx.MockTransport(h)))
     assert llm.interpretar("pregunta rara", ["Comida"], date(2026, 12, 15))["operacion"] == "suma"
@@ -226,3 +227,26 @@ def test_categoria_inexistente_en_el_filtro_se_rechaza(db):
     llm = InterpreteFalso({"operacion": "suma", "categoria": "Viajes", "desde": "2026-12-01", "hasta": "2026-12-31"})
     with pytest.raises(asistente.PreguntaFueraDeAlcance, match="Viajes"):
         asistente.preguntar(db, 1, "háblame del clima", date(2026, 12, 15), interprete=llm)
+
+
+def test_las_categorias_en_plural_se_reconocen(cliente, auth):
+    cuenta = cliente.post("/cuentas", json={"nombre": "C", "tipo": "efectivo"}, headers=auth).json()["id"]
+    cliente.post("/movimientos", json={"cuenta_id": cuenta, "descripcion": "cena", "monto": 10, "fecha": "2026-12-02", "categoria": "Comida"}, headers=auth)
+    cliente.post("/movimientos", json={"cuenta_id": cuenta, "descripcion": "taxi", "monto": 7, "fecha": "2026-12-03", "categoria": "Transporte", "subcategoria": "Taxi"}, headers=auth)
+    for texto, categoria in [("cuánto gasté en comidas este mes", "Comida"), ("cuánto gasté en taxis este mes", "Taxi"),
+                             ("cuánto gasté en transportes este mes", "Transporte")]:
+        r = cliente.post("/asistente/preguntar", json={"pregunta": texto, "fecha": "2026-12-15"}, headers=auth).json()
+        assert r["filtro"]["categoria"] == categoria, texto
+
+
+def test_el_prompt_del_modelo_trae_las_fechas_de_referencia():
+    visto = {}
+
+    def h(req):
+        visto.update(json.loads(req.content))
+        return httpx.Response(200, json={"message": {"content": "fuera de alcance"}})
+
+    asistente.InterpreteOllama(cliente=httpx.Client(transport=httpx.MockTransport(h))).interpretar("p", ["Comida"], date(2026, 12, 15))
+    sistema = visto["messages"][0]["content"]
+    assert "este mes 2026-12-01 a 2026-12-31" in sistema and "el mes pasado 2026-11-01 a 2026-11-30" in sistema
+    assert "esta semana 2026-12-14 a 2026-12-20" in sistema and "una sola categoría" in sistema

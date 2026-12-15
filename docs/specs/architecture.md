@@ -109,13 +109,14 @@ flowchart LR
       CAT[Categorizador<br/>reglas del usuario, generales, IA]
       PN[Presupuestos y panel<br/>semana y mes - gasto propio]
       AL[Alertas por reglas<br/>inusual y duplicado]
-      AS[Asistente: reglas primero<br/>filtro validado, consulta segura]
+      AS[Asistente: reglas primero<br/>filtro validado]
+      MQ[Herramienta MCP consultar_gastos<br/>solo lectura, ligada al usuario]
       RS[Resumen y consejos<br/>cifras calculadas]
     end
     DB[(SQLite<br/>una conexión por petición)]
     subgraph IA[Servicios de IA - salida siempre validada, fallo = seguir con reglas]
       J[Jev<br/>choice: categoría con probabilidad<br/>noul: prioridad de alertas]
-      O[Ollama local<br/>filtro del asistente si las reglas no alcanzan<br/>reescritura del resumen]
+      O[Ollama local<br/>tool calling del asistente si las reglas no alcanzan<br/>reescritura del resumen]
     end
     W -->|JSON + token| A
     W --> C1
@@ -130,12 +131,13 @@ flowchart LR
     I --> DB
     PN --> DB
     AL --> DB
-    AS --> DB
+    AS --> MQ
+    MQ --> DB
     RS --> DB
     C1 --> AL
     I --> AL
     AL -. después del commit .-> J
-    AS -. si las reglas no entienden .-> O
+    AS -. si las reglas no entienden: tool calling .-> O
     RS -. opcional, se descarta si cambia una cifra .-> O
     subgraph Proceso[Proceso de desarrollo con agentes]
       PL[Planificador] --> IM[Implementador] --> RV[Revisor] --> DC[Documentador]
@@ -155,10 +157,10 @@ flowchart LR
 | Archivo de gastos CSV/TSV que se sube | La importación acepta TSV y CSV | Cumplido |
 | Backend: Python, FastAPI, SQLAlchemy | FastAPI sí; **SQLAlchemy no**: se usa `sqlite3` con consultas parametrizadas | Cambió |
 | Módulos: autenticación, gastos, importación, presupuestos, reportes y métricas | Todos; «reportes y métricas» son el panel, la evolución y el resumen (no hay un endpoint de métricas propio) | Cumplido |
-| Servicio de IA con salida JSON y tool calling | Salida JSON siempre validada; **no se usó tool calling**: Jev responde preguntas tipadas (`choice`, `noul`) y el modelo local devuelve JSON | Cambió |
+| Servicio de IA con salida JSON y tool calling | Salida siempre validada. **Tool calling** en el asistente: el modelo local (Ollama) elige la herramienta MCP `consultar_gastos` y sus argumentos; Jev responde preguntas tipadas (`choice`, `noul`) | Cumplido |
 | Categorización de gastos | Reglas primero y Jev para lo que no reconoce | Cumplido |
 | Detección de anomalías | Reglas estadísticas y de duplicados; Jev solo ordena las alertas por prioridad | Cambió: la detección no es por IA |
-| Asistente de consulta | Reglas primero y modelo local si no alcanzan; el filtro se valida y la consulta es del backend | Cumplido |
+| Asistente de consulta | Reglas primero y modelo local con tool calling si no alcanzan; el filtro se valida y la consulta la ejecuta una herramienta MCP de solo lectura | Cumplido |
 | Resumen y consejos | Cifras y consejos por reglas; el modelo local puede reescribir | Cumplido |
 | LLM externo con la clave en `.env` | Jev (externo) con la clave en la variable de entorno `JEV_API_KEY`, más Ollama local. `.env` está en `.gitignore`, pero la app no lo carga sola | Cambió y se amplió |
 | Base de datos SQLite o PostgreSQL | SQLite | Cumplido (PostgreSQL no) |
@@ -180,7 +182,7 @@ flowchart LR
 | Jev | Categoría y prioridad | Igual, pero la prioridad se pide **después** del commit | La revisión encontró que se llamaba a la red con la base bloqueada |
 | Resumen | El LLM redacta | Cifras y consejos por reglas; el LLM puede reescribir y se descarta si cambia una cifra | RN-102 |
 | Importación | Archivo con detección de duplicados | Además, pares de transferencia, tope de llamadas a la IA y texto tratado como dato | Revisión y HU08 |
-| MCP | Entrega el requisito al Planificador | Servidor de solo lectura con tres herramientas; se usa para verificar que cada historia tenga criterios y reglas existentes | Se agregó al final; el desarrollo se guió por las specs en archivos |
+| MCP | Entrega el requisito al Planificador | Dos servidores MCP de solo lectura: el de requisitos (tres herramientas, lo usa el orquestador multiagente) y el de consultas de la app (`consultar_gastos`, lo usa el asistente) | Se agregaron al final del desarrollo |
 | Seguridad web | No especificada | CSP y cabeceras, una conexión por petición, migración de la base | Hallazgos de la revisión |
 | Cliente | PWA | PWA servida por el mismo backend (sin segundo servicio) | Un solo proceso para la demo y el uso personal |
 
