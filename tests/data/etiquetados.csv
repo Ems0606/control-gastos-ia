@@ -1,0 +1,64 @@
+descripcion,categoria
+Restaurante La Palma,Comida
+Pizzería Nonna,Comida
+Café Aroma,Comida
+Almuerzo ejecutivo,Comida
+Hamburguesas El Corral,Comida
+Sushi Tokio,Comida
+Panadería San Judas,Comida
+Pollo frito Don Pepe,Comida
+Helados Gelato,Comida
+Supermercado Central,Supermercado
+Super Ahorro compras de la semana,Supermercado
+Mercado de abarrotes La Esquina,Supermercado
+Minimarket 24 horas,Supermercado
+Hipermercado Grande,Supermercado
+Tienda de abarrotes Doña Ana,Supermercado
+Uber viaje al centro,Transporte
+Taxi aeropuerto,Transporte
+Metro recarga,Transporte
+Gasolina Texaco,Transporte
+Estacionamiento Plaza Mayor,Transporte
+Peaje corredor sur,Transporte
+Bus interurbano boleto,Transporte
+Combustible estación Delta,Transporte
+Farmacia Vida,Salud
+Clínica San José,Salud
+Dr. Ramírez consulta,Salud
+Laboratorio análisis de sangre,Salud
+Dentista limpieza,Salud
+Óptica lentes,Salud
+Seguro médico mensual,Salud
+Zapatería Elegante,Ropa
+Tienda de ropa Moda Joven,Ropa
+Camisas y pantalones Outlet,Ropa
+Boutique Elena,Ropa
+Calzado deportivo Sprint,Ropa
+Cine Gran Plaza entradas,Entretenimiento
+Concierto de rock boletos,Entretenimiento
+Bolera Strike,Entretenimiento
+Museo de arte entrada,Entretenimiento
+Parque de diversiones,Entretenimiento
+Videojuego tienda Level Up,Entretenimiento
+Netflix mensual,Suscripciones
+Spotify Premium,Suscripciones
+Disney Plus,Suscripciones
+Suscripción revista digital,Suscripciones
+Almacenamiento en la nube mensual,Suscripciones
+Amazon pedido,Compras en línea
+Compra en tienda en línea de electrónicos,Compras en línea
+AliExpress audífonos,Compras en línea
+Mercado Libre paquete,Compras en línea
+Pedido por internet gadgets,Compras en línea
+Renta del apartamento,Hogar
+Recibo de luz,Hogar
+Servicio de agua,Hogar
+Ferretería tornillos y pintura,Hogar
+Plomero reparación de tubería,Hogar
+Matrícula universidad,Educación
+Curso en línea de programación,Educación
+Libros de texto,Educación
+Útiles escolares papelería,Educación
+Regalo de cumpleaños,Otros
+Donación a fundación,Otros
+Propina,Otros

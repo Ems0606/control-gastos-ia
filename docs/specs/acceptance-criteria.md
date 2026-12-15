@@ -23,6 +23,7 @@ Versión 1.0. Cada criterio (AC) se convierte en al menos una prueba automatizad
 | HU17 | Como usuario, quiero elegir mi moneda. | N | AC17.1 La preferencia se guarda por usuario. AC17.2 Se muestra en la interfaz. | RN-04 |
 | HU18 | Como usuario, quiero usar la aplicación en mi celular. | P | AC18.1 La app tiene manifiesto y se puede instalar. AC18.2 La interfaz funciona en pantalla estrecha. AC18.3 Registro rápido en pocos toques. | |
 | HU19 | Como usuario, quiero que Jev ayude a decidir la categoría y la prioridad de alertas. | O | AC19.1 `choice` con probabilidades, usadas como confianza. AC19.2 `noul` ordena las alertas. AC19.3 Si Jev falla, el sistema sigue con reglas. | RN-50, RN-93 |
+| HU20 | Como desarrolladora, quiero medir la precisión de la categorización con gastos etiquetados, para saber qué tan bien clasifica la app. | N | AC20.1 Existe un conjunto de 50 a 100 gastos sintéticos con su categoría esperada. AC20.2 Un script mide la precisión de las reglas solas y, si hay clave, de reglas más Jev, y guarda el resultado. AC20.3 El resultado se publica en la documentación con sus límites. | RN-50 a RN-52 |
 
 ## Historias del proceso de desarrollo
 
