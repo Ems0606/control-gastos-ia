@@ -57,7 +57,7 @@ Antes de importar tus datos reales por primera vez, crea tus cuentas con **los m
 
 ## 5. Jev, el modelo local y los respaldos
 
-- **Jev:** crea una clave en https://console.typesafe.ai/keys y arranca el servidor con la variable `JEV_API_KEY` definida. Sin clave, la app categoriza con reglas y te pide revisar lo que no reconoce.
+- **Jev:** crea una clave en https://console.typesafe.ai/keys y arranca el servidor con la variable `JEV_API_KEY` definida. Sin clave, la app categoriza con reglas y te pide revisar lo que no reconoce. Está probado con Jev real (ver `docs/precision-categorizacion.md`). Las claves se crean con vencimiento: renuévala si ves que casi todo vuelve a pedir revisión.
 - **Asistente y resumen con IA local:** instala Ollama y el modelo `qwen2.5:3b`. Si no está, el asistente entiende las preguntas más comunes con reglas.
 - **Respaldo:** copia el archivo `data/privado/gastos.db` de vez en cuando.
 - **Hospedaje (después de la entrega):** con datos reales conviene HTTPS, una contraseña fuerte, un volumen persistente para la base y que el token de sesión caduque (hoy no caduca).
