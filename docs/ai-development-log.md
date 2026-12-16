@@ -1,6 +1,6 @@
 # AI Development Log
 
-Registro de cómo usé IA para desarrollar este proyecto: qué propuso, qué se aceptó, qué se corrigió y qué se rechazó. Soy Emily Cordoba y dirijo el proyecto: defino el alcance y los requisitos, aprobé las especificaciones y el primer PR de código (#24), y delegué la aprobación de los demás merges en una regla (CI en verde y revisión sin hallazgos importantes). Claude Code escribió el código, las pruebas y los documentos, hizo la revisión de código de cada PR y fusionó cada uno con mi cuenta.
+Registro de cómo usé IA para desarrollar este proyecto: qué propuso, qué se aceptó, qué se corrigió y qué se rechazó. Soy Emily Cordoba y dirijo el proyecto: defino el alcance y los requisitos, aprobé las especificaciones y el primer PR de código (#24), y delegué la aprobación de los demás merges en una regla (CI en verde y revisión sin hallazgos importantes). Utilice Claude Code para que me ayudara en la creacion de codigo, generacion de pruebas.
 
 ## Roles de los agentes
 
