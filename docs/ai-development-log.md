@@ -83,6 +83,7 @@ Del primer commit (22:16, hora local) a la integración de la PWA pasaron 52 min
 | 2026-12-15 | Revisor | HP07 | Revisar el diff del PR #44 (interfaz) | 5 hallazgos: 1 importante (al pasar el mouse, el segmento activo del Panel perdía su fondo) y 4 menores (carga sin anuncio a lectores de pantalla, doble envío de una sugerencia, «Ayer» calculado por UTC y pares de contraste sin probar) | 5 corregidos | El de «Ayer» se corrigió en un PR aparte (#45) con una prueba en 5 zonas horarias que falla con el código anterior |
 | 2026-12-15 | Implementador | HP07 | Corregir `sumarDias` en zonas horarias adelantadas | `sumarDias` pasaba por UTC y corría el día en UTC+13 y UTC+14 | Aceptado | PR #45 |
 | 2026-12-15 | Documentador | Cierre | Poner al día cifras y CHANGELOG, dibujar el diagrama final como imagen y reforzar la identificación de commits | Diagrama `arquitectura_final.svg`, `docs/commits-agentes.md` generado desde el historial por `scripts/commits_agentes.py`, y cifras corregidas tras la verificación de entregables | Aceptado tras revisión | PR #46. El desfase de cifras lo detectó la persona al preguntar por los entregables |
+| 2026-12-16 | Documentador | Cierre | Verificar punto por punto cada entregable de la guía contra el repositorio y corregir lo que faltara | Tres correcciones: la fecha del PR #46 en el CHANGELOG seguía como «(al fusionar)» y faltaba el PR #47; el README y la arquitectura decían 18 Pull Requests cuando GitHub mostraba 19; y el README no distinguía las pruebas unitarias de las de integración | Aceptado | PR #48. La verificación la pidió la persona; el conteo de PRs se vuelve a desfasar con cada PR de documentación, por eso ahora se indica el rango (#23 al #48) |
 
 Tiempo **sin IA** (estimado, no medido): unas 70 horas de trabajo (rango 50 a 90 h) para 2 100 líneas de backend, 620 de interfaz, 1 900 de pruebas, 75 criterios de aceptación con al menos una prueba que los cita, CI y documentación. Es una estimación de la persona responsable y puede ajustarse; no hay forma de medir lo que no se hizo.
 
@@ -97,7 +98,7 @@ Tiempo **sin IA** (estimado, no medido): unas 70 horas de trabajo (rango 50 a 90
 | Respuestas del Planificador corregidas por la persona | 1 (asistente y resumen eran opcionales; ya estaban comprometidos con el profesor) |
 | Decisiones y aprobaciones de la persona | 7: aprobar las especificaciones v1.0, aprobar el PR #24 y los siguientes con CI y revisión en verde, pedir Jev, pedir las funciones de uso personal, decidir que los datos reales no van al repositorio, decidir cómo se etiquetan los commits, aceptar el alcance recortado (hospedaje y envío automático fuera de esta entrega) |
 | Propuestas de los agentes locales rechazadas por la persona | 3 de 4 en la HU21 (Implementador, Revisor y Documentador) y 1 corregida (Planificador) |
-| Merges | 18 con el PR #46, todos con el check de CI en verde |
+| Merges | 20 con el PR #48, todos con el check de CI en verde |
 
 ### Qué tipos de error cometió la IA
 

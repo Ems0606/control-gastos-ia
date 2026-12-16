@@ -175,7 +175,7 @@ Imagen del mismo diagrama, lista para las láminas: [`docs/diagrams/arquitectura
 | Base de datos SQLite o PostgreSQL | SQLite | Cumplido (PostgreSQL no) |
 | Requisitos: GitHub Issues e historias de usuario | 28 issues, todos cerrados (21 historias de usuario y 7 del proceso) | Cumplido |
 | Diseño: draw.io o Mermaid, diseño de la API | Mermaid y `docs/specs/api.md` | Cumplido |
-| Código: agente de IA y Git, una rama por historia | Una rama por **bloque** de historias (18 ramas y 18 Pull Requests para 21 historias de usuario y 7 del proceso) | Parcial |
+| Código: agente de IA y Git, una rama por historia | Una rama por **bloque** de historias (20 ramas y 20 Pull Requests, del #23 al #48, para 21 historias de usuario y 7 del proceso) | Parcial |
 | Pruebas: pytest y gastos etiquetados | pytest (423 pruebas) y 63 gastos sintéticos etiquetados a mano. Precisión medida con Jev real: **100 % de lo asignado solo** y 98,4 % de exactitud final (`docs/precision-categorizacion.md`) | Cumplido |
 | Revisión: ruff, bandit y pull request | Pull request y revisión del Revisor; **ruff y bandit corren en cada pull request** (`ruff.toml`, `requirements-dev.txt`). Bandit no reporta problemas; 4 consultas SQL del panel llevan una exclusión justificada | Cumplido |
 | Documentación: Markdown y Swagger | Markdown y Swagger en `/docs` (FastAPI lo genera). Está apagado por defecto y se activa con `DOCS_API=1`, porque carga scripts de un CDN en el mismo origen que la app | Cumplido |

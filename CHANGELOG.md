@@ -21,6 +21,8 @@ Cada cambio entró a `main` por un Pull Request con CI en verde y revisión. El 
 | #42 | 2026-12-15 | Checklist final: cifras al día, CHANGELOG y spec ai-log | `docs/checklist-final` |
 | #44 | 2026-12-15 | HP07: interfaz cercana y clara con el skill de diseño impeccable | `feat/ui-amigable` |
 | #45 | 2026-12-16 | Corregir sumarDias en zonas horarias adelantadas | `fix/sumar-dias-zona-horaria` |
-| #46 | (al fusionar) | Entregables: cifras al día, diagrama final en imagen y commits de agentes | `docs/entregables-final` |
+| #46 | 2026-12-16 | Entregables: cifras al día, diagrama final en SVG y commits de agentes | `docs/entregables-final` |
+| #47 | 2026-12-16 | Quitar de la documentación material de preparación que no es un entregable | `docs/quitar-notas-presentacion` |
+| #48 | 2026-12-16 | Correcciones de la revisión de entregables: CHANGELOG, conteo de Pull Requests y pruebas unitarias | `docs/correcciones-entregables` |
 
 Los commits de trabajo de un agente llevan el prefijo `[agente:rol]`; los demás son decisiones o aprobaciones de la persona responsable.
