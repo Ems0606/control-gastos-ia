@@ -106,6 +106,7 @@ flowchart LR
       A[Auth: hash con sal<br/>y sesiones]
       C1[Cuentas, movimientos<br/>transferencias, compartidos<br/>reembolsos]
       I[Importador seguro<br/>huella contra duplicados<br/>tope de llamadas a la IA]
+      EX[Exportador CSV<br/>mismo formato, neutraliza fórmulas]
       CAT[Categorizador<br/>reglas del usuario, generales, IA]
       PN[Presupuestos y panel<br/>semana y mes - gasto propio]
       AL[Alertas por reglas<br/>inusual y duplicado]
@@ -121,6 +122,7 @@ flowchart LR
     W -->|JSON + token| A
     W --> C1
     W --> I
+    W --> EX
     W --> PN
     W --> AS
     W --> RS
@@ -129,6 +131,7 @@ flowchart LR
     CAT -. solo si nada coincide .-> J
     C1 --> DB
     I --> DB
+    EX --> DB
     PN --> DB
     AL --> DB
     AS --> MQ
@@ -140,13 +143,19 @@ flowchart LR
     AS -. si las reglas no entienden: tool calling .-> O
     RS -. opcional, se descarta si cambia una cifra .-> O
     subgraph Proceso[Proceso de desarrollo con agentes]
+      SK[Skills por rol y CLAUDE.md]
       PL[Planificador] --> IM[Implementador] --> RV[Revisor] --> DC[Documentador]
       MCP[(Servidor MCP<br/>requisitos solo lectura)] --> PL
+      OR[Orquestador local<br/>Ollama + MCP, trazas por rol]
+      SK --> PL
+      OR -.-> PL
       H{{Aprobación humana}}
     end
     RV --> H
-    H --> GH[GitHub: ramas, issues, PR<br/>Actions: pruebas y artefacto]
+    H --> GH[GitHub: ramas, issues, PR<br/>Actions: ruff + bandit + pytest, artefacto]
 ```
+
+Imagen del mismo diagrama, lista para las láminas: [`docs/diagrams/arquitectura_final.svg`](../diagrams/arquitectura_final.svg).
 
 ## Comparación: diagrama enviado al profesor frente a lo construido
 
@@ -166,8 +175,8 @@ flowchart LR
 | Base de datos SQLite o PostgreSQL | SQLite | Cumplido (PostgreSQL no) |
 | Requisitos: GitHub Issues e historias de usuario | 28 issues, todos cerrados (21 historias de usuario y 7 del proceso) | Cumplido |
 | Diseño: draw.io o Mermaid, diseño de la API | Mermaid y `docs/specs/api.md` | Cumplido |
-| Código: agente de IA y Git, una rama por historia | Una rama por **bloque** de historias (14 ramas y 14 Pull Requests para 21 historias) | Parcial |
-| Pruebas: pytest y gastos etiquetados | pytest (405 pruebas) y 63 gastos sintéticos etiquetados a mano. Precisión medida con Jev real: **100 % de lo asignado solo** y 98,4 % de exactitud final (`docs/precision-categorizacion.md`) | Cumplido |
+| Código: agente de IA y Git, una rama por historia | Una rama por **bloque** de historias (18 ramas y 18 Pull Requests para 21 historias de usuario y 7 del proceso) | Parcial |
+| Pruebas: pytest y gastos etiquetados | pytest (423 pruebas) y 63 gastos sintéticos etiquetados a mano. Precisión medida con Jev real: **100 % de lo asignado solo** y 98,4 % de exactitud final (`docs/precision-categorizacion.md`) | Cumplido |
 | Revisión: ruff, bandit y pull request | Pull request y revisión del Revisor; **ruff y bandit corren en cada pull request** (`ruff.toml`, `requirements-dev.txt`). Bandit no reporta problemas; 4 consultas SQL del panel llevan una exclusión justificada | Cumplido |
 | Documentación: Markdown y Swagger | Markdown y Swagger en `/docs` (FastAPI lo genera). Está apagado por defecto y se activa con `DOCS_API=1`, porque carga scripts de un CDN en el mismo origen que la app | Cumplido |
 | Revisión humana que aprueba, corrige o rechaza | Aprobación de las especificaciones y del primer PR; después, aprobación permanente si CI y revisión estaban en verde | Cumplido con salvedad |

@@ -7,9 +7,9 @@ Aplicación web de control de gastos personales con IA, desarrollada con agentes
 
 | | |
 | --- | --- |
-| Pruebas | 404 automatizadas, cobertura 98 %, 75 de 75 criterios de aceptación con al menos una prueba que los cita ([trazabilidad](docs/trazabilidad.md)) |
+| Pruebas | 423 automatizadas, cobertura 98 %, 75 de 75 criterios de aceptación con al menos una prueba que los cita ([trazabilidad](docs/trazabilidad.md)) |
 | Historias | 21 de usuario y 7 del proceso, todas cerradas con su PR ([issues](https://github.com/Ems0606/control-gastos-ia/issues?q=is%3Aissue)) |
-| Proceso | 14 Pull Requests con CI; los 13 de código y documentación pasaron por la revisión del rol Revisor antes del merge, y el de especificaciones lo aprobó la persona. La HU21 se desarrolló con el flujo multiagente local y deja sus trazas en `docs/trazas/HU21/` |
+| Proceso | 18 Pull Requests con CI; los 17 de código y documentación pasaron por la revisión del rol Revisor antes del merge, y el de especificaciones lo aprobó la persona. La HU21 se desarrolló con el flujo multiagente local y deja sus trazas en `docs/trazas/HU21/` |
 | IA en la app | Jev (decisiones tipadas con probabilidad) y Ollama local (filtros y redacción) |
 | MCP | Dos servidores de solo lectura: el de requisitos (`herramientas/mcp_requisitos.py`, lo lee el orquestador multiagente) y el de consultas de la app (`app/servicios/consultas_mcp.py`), por el que pasa el asistente |
 
@@ -100,7 +100,7 @@ scripts/        datos de demostración, trazabilidad y verificación de requisit
 
 - [Outcome](docs/specs/outcome.md) · [Arquitectura (la enviada al profesor, la v1.0 y la final, con su comparación)](docs/specs/architecture.md) · [Reglas de negocio](docs/specs/business-rules.md)
 - [API](docs/specs/api.md) (la documentación interactiva Swagger está en `/docs` si arrancas el servidor con `DOCS_API=1`; por defecto está apagada) · [Modelo de datos](docs/specs/data-model.md) · [Historias y criterios](docs/specs/acceptance-criteria.md)
-- [AI Development Log](docs/ai-development-log.md) · [Trazabilidad](docs/trazabilidad.md) · [Historial de cambios](CHANGELOG.md)
+- [AI Development Log](docs/ai-development-log.md) · [Trazabilidad](docs/trazabilidad.md) · [Historial de cambios](CHANGELOG.md) · [Commits de agentes y de la persona](docs/commits-agentes.md) · [Diagrama final](docs/diagrams/arquitectura_final.svg)
 
 ## Flujo multiagente (como en el Laboratorio 16)
 
