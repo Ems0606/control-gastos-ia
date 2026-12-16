@@ -1,8 +1,8 @@
 # Historial de cambios
 
-Cada cambio entró a `main` por un Pull Request con CI en verde y revisión. El detalle de cada uno (qué propuso la IA, qué se corrigió) está en el [AI Development Log](docs/ai-development-log.md); el historial completo, en `git log`.
+Cada cambio entró a `main` por un Pull Request con CI en verde y revisión. El detalle de cada uno (qué propuso la IA, qué se corrigió) está en el [AI Development Log](docs/ai-development-log.md); la lista de commits por rol está en [commits-agentes.md](docs/commits-agentes.md) y el historial completo, en `git log`.
 
-| PR | Fecha de merge | Cambio | Rama |
+| PR | Fecha de merge (UTC) | Cambio | Rama |
 | --- | --- | --- | --- |
 | #23 | 2026-12-14 | Especificaciones v1.0 | `docs/especificaciones` |
 | #24 | 2026-12-14 | HU01, HU02, HU17: usuarios, sesiones y cuentas | `feat/hu01-02-17-usuarios-cuentas` |
@@ -19,5 +19,8 @@ Cada cambio entró a `main` por un Pull Request con CI en verde y revisión. El 
 | #39 | 2026-12-15 | HP05: MCP dentro de la app y tool calling del asistente | `feat/hp05-mcp-en-la-app` |
 | #41 | 2026-12-15 | HU21: exportar movimientos a CSV (flujo multiagente local) | `feat/hu21-exportar-con-multiagentes` |
 | #42 | 2026-12-15 | Checklist final: cifras al día, CHANGELOG y spec ai-log | `docs/checklist-final` |
+| #44 | 2026-12-15 | HP07: interfaz cercana y clara con el skill de diseño impeccable | `feat/ui-amigable` |
+| #45 | 2026-12-16 | Corregir sumarDias en zonas horarias adelantadas | `fix/sumar-dias-zona-horaria` |
+| #46 | 2026-12-16 | Entregables: cifras al día, diagrama final en imagen y commits de agentes | `docs/entregables-final` |
 
 Los commits de trabajo de un agente llevan el prefijo `[agente:rol]`; los demás son decisiones o aprobaciones de la persona responsable.

@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" width="1280" height="800" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" role="img" aria-labelledby="titulo descripcion">
+  <title id="titulo">Arquitectura final de Control de gastos con IA</title>
+  <desc id="descripcion">La app web instalable llama al backend FastAPI, que guarda en SQLite. Jev y Ollama local se consultan de forma opcional y su salida siempre se valida. El proceso de desarrollo usa cuatro agentes, skills, un orquestador local con MCP, aprobación humana y GitHub Actions.</desc>
+  <defs>
+    <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#334155"/></marker>
+    <marker id="flecha-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#334155"/></marker>
+  </defs>
+  <rect width="1280" height="800" fill="#ffffff"/>
+  <text x="40" y="46" font-size="24" font-weight="700" fill="#14211f">Arquitectura final · Control de gastos con IA</text>
+  <text x="40" y="68" font-size="13" fill="#47605c">La IA propone y el código valida: los números, las alertas y las consultas los calcula el backend.</text>
+
+  <!-- Cliente -->
+  <rect x="40" y="90" width="230" height="190" rx="14" fill="#f7faf9" stroke="#b8c9c5"/>
+  <text x="56" y="116" font-size="15" font-weight="700" fill="#14211f">Celular o navegador</text>
+  <rect x="56" y="132" width="198" height="130" rx="10" fill="#e1f2ef" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="72" y="158" font-size="14" font-weight="700" fill="#0b4f4a">App web instalable (PWA)</text>
+  <text x="72" y="180" font-size="13" fill="#14211f">HTML, CSS y JavaScript</text>
+  <text x="72" y="198" font-size="13" fill="#14211f">sin dependencias</text>
+  <text x="72" y="222" font-size="13" fill="#14211f">Servicio sin conexión:</text>
+  <text x="72" y="240" font-size="13" fill="#14211f">solo la carcasa, nunca</text>
+  <text x="72" y="256" font-size="13" fill="#14211f">los datos de la API</text>
+  <line x1="270" y1="197" x2="318" y2="197" stroke="#334155" stroke-width="2" marker-end="url(#flecha)"/>
+  <text x="272" y="188" font-size="11" fill="#47605c">JSON + token</text>
+
+  <!-- Backend -->
+  <rect x="320" y="90" width="470" height="470" rx="14" fill="#f7faf9" stroke="#b8c9c5"/>
+  <text x="336" y="116" font-size="15" font-weight="700" fill="#14211f">Backend FastAPI</text>
+  <text x="456" y="116" font-size="12" fill="#47605c">cabeceras de seguridad y CSP</text>
+  <g font-size="13" fill="#14211f">
+    <rect x="336" y="130" width="210" height="66" rx="10" fill="#e1f2ef" stroke="#0f766e"/>
+    <text x="350" y="154" font-weight="700" fill="#0b4f4a">Usuarios y sesiones</text><text x="350" y="172">contraseña con hash y sal</text>
+    <rect x="574" y="130" width="210" height="66" rx="10" fill="#e1f2ef" stroke="#0f766e"/>
+    <text x="588" y="154" font-weight="700" fill="#0b4f4a">Cuentas y movimientos</text><text x="588" y="172">transferencias, compartidos</text><text x="588" y="188">y reembolsos</text>
+
+    <rect x="336" y="212" width="210" height="66" rx="10" fill="#e1f2ef" stroke="#0f766e"/>
+    <text x="350" y="236" font-weight="700" fill="#0b4f4a">Importador seguro</text><text x="350" y="254">huella contra duplicados</text><text x="350" y="270">tope de llamadas a la IA</text>
+    <rect x="574" y="212" width="210" height="66" rx="10" fill="#e1f2ef" stroke="#0f766e"/>
+    <text x="588" y="236" font-weight="700" fill="#0b4f4a">Exportador CSV (HU21)</text><text x="588" y="254">mismo formato de importación</text><text x="588" y="270">neutraliza fórmulas</text>
+
+    <rect x="336" y="294" width="210" height="66" rx="10" fill="#e1f2ef" stroke="#0f766e"/>
+    <text x="350" y="318" font-weight="700" fill="#0b4f4a">Categorizador</text><text x="350" y="336">reglas del usuario, reglas</text><text x="350" y="352">generales y, si no, IA</text>
+    <rect x="574" y="294" width="210" height="66" rx="10" fill="#e1f2ef" stroke="#0f766e"/>
+    <text x="588" y="318" font-weight="700" fill="#0b4f4a">Presupuestos y panel</text><text x="588" y="336">semana y mes</text><text x="588" y="352">solo cuenta el gasto propio</text>
+
+    <rect x="336" y="376" width="210" height="66" rx="10" fill="#e1f2ef" stroke="#0f766e"/>
+    <text x="350" y="400" font-weight="700" fill="#0b4f4a">Alertas por reglas</text><text x="350" y="418">gasto inusual y duplicado</text>
+    <rect x="574" y="376" width="210" height="66" rx="10" fill="#e1f2ef" stroke="#0f766e"/>
+    <text x="588" y="400" font-weight="700" fill="#0b4f4a">Resumen y consejos</text><text x="588" y="418">cifras calculadas por código</text>
+
+    <rect x="336" y="458" width="210" height="76" rx="10" fill="#e1f2ef" stroke="#0f766e"/>
+    <text x="350" y="482" font-weight="700" fill="#0b4f4a">Asistente</text><text x="350" y="500">reglas primero; el filtro se</text><text x="350" y="516">valida antes de consultar</text>
+    <rect x="574" y="458" width="210" height="76" rx="10" fill="#e1f2ef" stroke="#0f766e"/>
+    <text x="588" y="482" font-weight="700" fill="#0b4f4a">Herramienta MCP</text><text x="588" y="500">consultar_gastos: solo lectura,</text><text x="588" y="516">ligada al usuario de la sesión</text>
+  </g>
+  <line x1="555" y1="560" x2="555" y2="598" stroke="#334155" stroke-width="2" marker-end="url(#flecha)"/>
+  <path d="M420 612 a135 14 0 0 1 270 0 v50 a135 14 0 0 1 -270 0 z" fill="#eef2f1" stroke="#334155" stroke-width="1.5"/>
+  <ellipse cx="555" cy="612" rx="135" ry="14" fill="#f7faf9" stroke="#334155" stroke-width="1.5"/>
+  <text x="555" y="644" font-size="13" font-weight="700" fill="#14211f" text-anchor="middle">SQLite</text>
+  <text x="555" y="662" font-size="12" fill="#14211f" text-anchor="middle">una conexión por petición · montos en centavos</text>
+
+  <!-- Servicios de IA -->
+  <rect x="850" y="90" width="390" height="250" rx="14" fill="#fffaf0" stroke="#d4a15a"/>
+  <text x="866" y="116" font-size="15" font-weight="700" fill="#14211f">Servicios de IA</text>
+  <text x="866" y="134" font-size="12" fill="#5c4a1d">salida siempre validada; si fallan, la app sigue con reglas</text>
+  <rect x="866" y="148" width="358" height="76" rx="10" fill="#fdecc8" stroke="#a15c07" stroke-width="1.5"/>
+  <text x="882" y="172" font-size="13" font-weight="700" fill="#5c3a04">Jev (TypeSafe, en la nube)</text>
+  <text x="882" y="190" font-size="13" fill="#14211f">choice: categoría con probabilidad</text>
+  <text x="882" y="208" font-size="13" fill="#14211f">noul: prioridad de las alertas</text>
+  <rect x="866" y="238" width="358" height="88" rx="10" fill="#fdecc8" stroke="#a15c07" stroke-width="1.5"/>
+  <text x="882" y="262" font-size="13" font-weight="700" fill="#5c3a04">Ollama local (qwen2.5)</text>
+  <text x="882" y="280" font-size="13" fill="#14211f">tool calling del asistente si las reglas no alcanzan</text>
+  <text x="882" y="298" font-size="13" fill="#14211f">reescritura opcional del resumen</text>
+  <text x="882" y="316" font-size="13" fill="#14211f">solo recibe datos, nunca escribe en la base</text>
+  <line x1="790" y1="324" x2="846" y2="186" stroke="#334155" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#flecha)"/>
+  <line x1="790" y1="496" x2="846" y2="290" stroke="#334155" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#flecha)"/>
+
+  <!-- Proceso de desarrollo -->
+  <rect x="850" y="380" width="390" height="390" rx="14" fill="#f7faf9" stroke="#b8c9c5"/>
+  <text x="866" y="406" font-size="15" font-weight="700" fill="#14211f">Proceso de desarrollo con agentes</text>
+  <g font-size="11" font-weight="700" fill="#14211f" text-anchor="middle">
+    <rect x="866" y="420" width="84" height="40" rx="8" fill="#eceff7" stroke="#475569"/><text x="908" y="445">Planificador</text>
+    <rect x="956" y="420" width="92" height="40" rx="8" fill="#eceff7" stroke="#475569"/><text x="1002" y="445">Implementador</text>
+    <rect x="1054" y="420" width="70" height="40" rx="8" fill="#eceff7" stroke="#475569"/><text x="1089" y="445">Revisor</text>
+    <rect x="1130" y="420" width="92" height="40" rx="8" fill="#eceff7" stroke="#475569"/><text x="1176" y="445">Documentador</text>
+  </g>
+  <g stroke="#334155" stroke-width="1.6" marker-end="url(#flecha-c)">
+    <line x1="946" y1="440" x2="955" y2="440"/><line x1="1044" y1="440" x2="1053" y2="440"/><line x1="1120" y1="440" x2="1129" y2="440"/>
+  </g>
+  <g font-size="13" fill="#14211f">
+    <rect x="866" y="474" width="358" height="52" rx="10" fill="#eef2f1" stroke="#475569"/>
+    <text x="882" y="496" font-weight="700">Skills por rol y CLAUDE.md</text><text x="882" y="514">instrucciones de cada agente en .claude/skills</text>
+    <rect x="866" y="538" width="358" height="76" rx="10" fill="#eef2f1" stroke="#475569"/>
+    <text x="882" y="560" font-weight="700">Orquestador multiagente local</text><text x="882" y="578">Ollama y servidor MCP de requisitos (solo lectura)</text><text x="882" y="596">una traza por rol en docs/trazas</text>
+    <rect x="866" y="626" width="358" height="52" rx="10" fill="#e3f5e8" stroke="#2f7d4a" stroke-width="1.5"/>
+    <text x="882" y="648" font-weight="700" fill="#14532d">Aprobación de la persona</text><text x="882" y="666">decide cada etapa y cada merge</text>
+    <rect x="866" y="690" width="358" height="66" rx="10" fill="#eef2f1" stroke="#475569"/>
+    <text x="882" y="712" font-weight="700">GitHub: ramas, issues y Pull Requests</text><text x="882" y="730">Actions: ruff + bandit + pytest en cada PR</text><text x="882" y="746">el artefacto de entrega solo sale de main</text>
+  </g>
+
+  <!-- Leyenda -->
+  <rect x="40" y="320" width="230" height="168" rx="14" fill="#ffffff" stroke="#b8c9c5"/>
+  <text x="56" y="346" font-size="14" font-weight="700" fill="#14211f">Cómo leerlo</text>
+  <line x1="56" y1="368" x2="104" y2="368" stroke="#334155" stroke-width="2" marker-end="url(#flecha)"/><text x="114" y="372" font-size="12" fill="#14211f">llamada normal</text>
+  <line x1="56" y1="392" x2="104" y2="392" stroke="#334155" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#flecha)"/><text x="114" y="396" font-size="12" fill="#14211f">opcional: sin ella, reglas</text>
+  <rect x="56" y="410" width="16" height="12" rx="3" fill="#e1f2ef" stroke="#0f766e"/><text x="82" y="421" font-size="12" fill="#14211f">código de la app</text>
+  <rect x="56" y="430" width="16" height="12" rx="3" fill="#fdecc8" stroke="#a15c07"/><text x="82" y="441" font-size="12" fill="#14211f">IA (propone, no decide)</text>
+  <rect x="56" y="450" width="16" height="12" rx="3" fill="#eef2f1" stroke="#475569"/><text x="82" y="461" font-size="12" fill="#14211f">proceso y herramientas</text>
+  <text x="56" y="480" font-size="11" fill="#47605c">Todo el texto va escapado y la IA nunca genera SQL.</text>
+</svg>
