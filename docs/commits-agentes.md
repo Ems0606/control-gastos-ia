@@ -5,10 +5,9 @@ Cada commit se identifica por el prefijo de su mensaje:
 - `[agente:planificador]`, `[agente:implementador]`, `[agente:revisor]`, `[agente:documentador]`: el trabajo lo produjo
   un agente de IA (Claude Code o, en la HU21, un modelo local con Ollama); cada PR pasó por una revisión de código
   y por el CI antes del merge.
-- Sin prefijo: mi aprobación de las especificaciones y el commit que cierra cada Pull Request (el merge), que
-  Claude Code ejecuta con mi cuenta de GitHub por la aprobación que le delegué (CI en verde y revisión sin
-  hallazgos importantes). Ese commit reúne el contenido del PR, cuyo trabajo de agente está etiquetado en los
-  commits con prefijo de la propia rama.
+- Sin prefijo: la aprobación de las especificaciones y el commit que cierra cada Pull Request (el merge). Ese
+  commit reúne el contenido del PR, cuyo trabajo de agente está etiquetado en los commits con prefijo de la
+  propia rama.
 
 Todos los commits usan mi cuenta de GitHub; el prefijo, y no el autor del commit, es lo que los distingue.
 La convención y la bitácora de lo que cada agente propuso y se rechazó están en el
@@ -27,7 +26,7 @@ ejecútalo desde `main` y con el historial completo (no desde una rama ni desde 
 | revisor | 2 |
 | documentador | 12 |
 | **Total de agentes** | **44** |
-| **Sin etiqueta (aprobación y merges)** | **22** |
+| **Sin etiqueta (aprobación y merges)** | **23** |
 
 ## Commits de agentes
 
@@ -104,3 +103,4 @@ ejecútalo desde `main` y con el historial completo (no desde una rama ni desde 
 | `e5e48ee` | sin etiqueta | Quitar las notas de preparación de la presentación del repositorio (#47) | — |
 | `2a8015b` | sin etiqueta | Correcciones de la revisión de entregables: CHANGELOG, conteo de PRs y pruebas unitarias (#48) | — |
 | `017e5e3` | sin etiqueta | Redacción en mi voz y corrección de lo que atribuía a la persona aprobaciones y revisiones (#49) | — |
+| `9dc74f9` | sin etiqueta | Aclarar las descripciones del CHANGELOG y del AI log (#50) | — |

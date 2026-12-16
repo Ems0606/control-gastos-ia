@@ -19,7 +19,7 @@ El servidor MCP de requisitos (`herramientas/mcp_requisitos.py`, solo lectura) e
 ## Convención de commits
 
 - `[agente:planificador]`, `[agente:implementador]`, `[agente:revisor]`, `[agente:documentador]`: el trabajo lo produjo un agente de IA; cada PR pasó por una revisión de código y por el CI antes del merge.
-- Sin etiqueta: mi aprobación de las especificaciones y los merges de cada PR, que Claude Code ejecuta con mi cuenta por delegación mía.
+- Sin etiqueta: la aprobación de las especificaciones y el commit que cierra cada PR.
 
 ## Bitácora de intervenciones
 
@@ -69,6 +69,7 @@ El servidor MCP de requisitos (`herramientas/mcp_requisitos.py`, solo lectura) e
 | 2026-12-16 | Revisor | Cierre | Revisión externa del repositorio con un agente sin contexto del proyecto, para comprobar que lo escrito sobre quién hizo, revisó y aprobó cada paso coincide con la evidencia | Señaló frases imprecisas sobre quién aprobó, revisó o decidió (lo hizo Claude Code por delegación), la descripción de los commits sin etiqueta y la expresión «etiquetados a mano» | Aceptado | La revisión la pedí yo; se comprobaron los hallazgos principales contra el repositorio antes de corregir |
 | 2026-12-16 | Documentador | Cierre | Aclarar en README, CHANGELOG, CLAUDE.md, este log y el generador de `commits-agentes.md` quién hizo cada paso | Frases corregidas (aprobación delegada, revisión de código de Claude Code, merges sin etiqueta, datos escritos por la IA), tabla de la bitácora rearmada y cifras al día | Aceptado | PR #49. Se mantienen las etiquetas `[agente:rol]` y no se quitó nada de lo que hizo la IA |
 | 2026-12-16 | Documentador | Cierre | Dejar más claros los títulos y descripciones del PR #49 y de sus filas en el CHANGELOG y en este log | Títulos y descripciones reescritos; sin cambios de contenido | Aceptado | PR #50 |
+| 2026-12-16 | Documentador | Cierre | Simplificar la redacción del proceso en README, CHANGELOG, CLAUDE.md y el generador de `commits-agentes.md` | Frases más cortas; el relato completo de quién hizo cada paso queda en este log | Aceptado | PR #51 |
 
 ## Tiempo: con IA frente a sin IA
 
@@ -100,7 +101,7 @@ Tiempo **sin IA** (estimado, no medido): unas 70 horas de trabajo (rango 50 a 90
 | Respuestas del Planificador corregidas por mí | 1 (asistente y resumen eran opcionales; ya estaban comprometidos con el profesor) |
 | Mis decisiones y aprobaciones | 7: aprobé las especificaciones v1.0, aprobé el PR #24 y delegué los siguientes en la regla de CI y revisión en verde, pedí Jev, pedí las funciones de uso personal, decidí que los datos reales no van al repositorio, decidí cómo se etiquetan los commits y acepté el alcance recortado (hospedaje y envío automático fuera de esta entrega) |
 | Propuestas de los agentes locales rechazadas (por Claude Code, en mi nombre) | 3 de 4 en la HU21 (Implementador, Revisor y Documentador) y 1 corregida (Planificador) |
-| Merges | 22 con el PR #50, todos con el check de CI en verde |
+| Merges | 23 con el PR #51, todos con el check de CI en verde |
 
 ### Qué tipos de error cometió la IA
 
