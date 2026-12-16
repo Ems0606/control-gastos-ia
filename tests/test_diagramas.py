@@ -24,4 +24,4 @@ def test_los_enlaces_relativos_del_readme_y_del_changelog_existen():
 
 def test_el_archivo_de_commits_de_agentes_existe_y_explica_la_convencion():
     texto = (RAIZ / "docs" / "commits-agentes.md").read_text(encoding="utf-8")
-    assert "[agente:implementador]" in texto and "Persona (sin prefijo)" in texto and "scripts/commits_agentes.py" in texto
+    assert "[agente:implementador]" in texto and "Sin etiqueta (aprobación y merges)" in texto and "scripts/commits_agentes.py" in texto

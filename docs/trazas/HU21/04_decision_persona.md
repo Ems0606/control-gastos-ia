@@ -12,7 +12,7 @@ El Documentador local (`qwen2.5-coder:3b`) recibió el plan y el diff. Su salida
 | Contacto `[tu correo electrónico]` | Marcador sin completar. |
 
 ### Lo que sí se aprovechó
-Solo la idea de documentar `GET /movimientos/exportar` con sus parámetros `desde` y `hasta` en `AAAA-MM-DD`. La documentación quedó escrita a mano en `docs/specs/api.md`, `README.md`, `docs/uso-personal.md` y el AI Development Log.
+Solo la idea de documentar `GET /movimientos/exportar` con sus parámetros `desde` y `hasta` en `AAAA-MM-DD`. La documentación la escribió Claude Code en `docs/specs/api.md`, `README.md`, `docs/uso-personal.md` y el AI Development Log.
 
 ### Conclusión
-Los cuatro agentes locales produjeron un borrador con errores graves. El flujo cumple su función de proceso: la salida de cada agente quedó guardada, la persona la evaluó y solo entró al repositorio lo que se verificó con pruebas.
+Los cuatro agentes locales produjeron un borrador con errores graves. El flujo cumple su función de proceso: la salida de cada agente quedó guardada, Claude Code la evaluó por delegación de la persona y solo entró al repositorio lo que se verificó con pruebas.
