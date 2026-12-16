@@ -37,20 +37,20 @@
     <rect x="574" y="212" width="210" height="66" rx="10" fill="#e1f2ef" stroke="#0f766e"/>
     <text x="588" y="236" font-weight="700" fill="#0b4f4a">Exportador CSV (HU21)</text><text x="588" y="254">mismo formato de importación</text><text x="588" y="270">neutraliza fórmulas</text>
 
-    <rect x="336" y="294" width="210" height="66" rx="10" fill="#e1f2ef" stroke="#0f766e"/>
-    <text x="350" y="318" font-weight="700" fill="#0b4f4a">Categorizador</text><text x="350" y="336">reglas del usuario, reglas</text><text x="350" y="352">generales y, si no, IA</text>
     <rect x="574" y="294" width="210" height="66" rx="10" fill="#e1f2ef" stroke="#0f766e"/>
-    <text x="588" y="318" font-weight="700" fill="#0b4f4a">Presupuestos y panel</text><text x="588" y="336">semana y mes</text><text x="588" y="352">solo cuenta el gasto propio</text>
+    <text x="588" y="318" font-weight="700" fill="#0b4f4a">Categorizador</text><text x="588" y="336">reglas del usuario, reglas</text><text x="588" y="352">generales y, si no, IA</text>
+    <rect x="336" y="294" width="210" height="66" rx="10" fill="#e1f2ef" stroke="#0f766e"/>
+    <text x="350" y="318" font-weight="700" fill="#0b4f4a">Presupuestos y panel</text><text x="350" y="336">semana y mes</text><text x="350" y="352">solo cuenta el gasto propio</text>
 
-    <rect x="336" y="376" width="210" height="66" rx="10" fill="#e1f2ef" stroke="#0f766e"/>
-    <text x="350" y="400" font-weight="700" fill="#0b4f4a">Alertas por reglas</text><text x="350" y="418">gasto inusual y duplicado</text>
     <rect x="574" y="376" width="210" height="66" rx="10" fill="#e1f2ef" stroke="#0f766e"/>
-    <text x="588" y="400" font-weight="700" fill="#0b4f4a">Resumen y consejos</text><text x="588" y="418">cifras calculadas por código</text>
+    <text x="588" y="400" font-weight="700" fill="#0b4f4a">Alertas por reglas</text><text x="588" y="418">gasto inusual y duplicado</text>
+    <rect x="336" y="376" width="210" height="66" rx="10" fill="#e1f2ef" stroke="#0f766e"/>
+    <text x="350" y="400" font-weight="700" fill="#0b4f4a">Resumen y consejos</text><text x="350" y="418">cifras calculadas por código</text>
 
-    <rect x="336" y="458" width="210" height="76" rx="10" fill="#e1f2ef" stroke="#0f766e"/>
-    <text x="350" y="482" font-weight="700" fill="#0b4f4a">Asistente</text><text x="350" y="500">reglas primero; el filtro se</text><text x="350" y="516">valida antes de consultar</text>
     <rect x="574" y="458" width="210" height="76" rx="10" fill="#e1f2ef" stroke="#0f766e"/>
-    <text x="588" y="482" font-weight="700" fill="#0b4f4a">Herramienta MCP</text><text x="588" y="500">consultar_gastos: solo lectura,</text><text x="588" y="516">ligada al usuario de la sesión</text>
+    <text x="588" y="482" font-weight="700" fill="#0b4f4a">Asistente</text><text x="588" y="500">reglas primero; el filtro se</text><text x="588" y="516">valida antes de consultar</text>
+    <rect x="336" y="458" width="210" height="76" rx="10" fill="#e1f2ef" stroke="#0f766e"/>
+    <text x="350" y="482" font-weight="700" fill="#0b4f4a">Herramienta MCP</text><text x="350" y="500">consultar_gastos: solo lectura,</text><text x="350" y="516">ligada al usuario de la sesión</text>
   </g>
   <line x1="555" y1="560" x2="555" y2="598" stroke="#334155" stroke-width="2" marker-end="url(#flecha)"/>
   <path d="M420 612 a135 14 0 0 1 270 0 v50 a135 14 0 0 1 -270 0 z" fill="#eef2f1" stroke="#334155" stroke-width="1.5"/>
@@ -71,7 +71,8 @@
   <text x="882" y="280" font-size="13" fill="#14211f">tool calling del asistente si las reglas no alcanzan</text>
   <text x="882" y="298" font-size="13" fill="#14211f">reescritura opcional del resumen</text>
   <text x="882" y="316" font-size="13" fill="#14211f">solo recibe datos, nunca escribe en la base</text>
-  <line x1="790" y1="324" x2="846" y2="186" stroke="#334155" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#flecha)"/>
+  <line x1="790" y1="326" x2="846" y2="184" stroke="#334155" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#flecha)"/>
+  <line x1="790" y1="410" x2="846" y2="200" stroke="#334155" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#flecha)"/>
   <line x1="790" y1="496" x2="846" y2="290" stroke="#334155" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#flecha)"/>
 
   <!-- Proceso de desarrollo -->

@@ -13,7 +13,7 @@ distingue. La convención y la bitácora de lo que cada agente propuso y se rech
 [`docs/trazas/HU21/`](trazas/HU21/).
 
 Este archivo lo genera `python scripts/commits_agentes.py` a partir del historial de git; para actualizarlo,
-vuelve a ejecutarlo.
+ejecútalo desde `main` y con el historial completo (no desde una rama ni desde un clon superficial).
 
 ## Resumen
 
@@ -22,8 +22,8 @@ vuelve a ejecutarlo.
 | planificador | 3 |
 | implementador | 27 |
 | revisor | 2 |
-| documentador | 8 |
-| **Total de agentes** | **40** |
+| documentador | 9 |
+| **Total de agentes** | **41** |
 | **Persona (sin prefijo)** | **18** |
 
 ## Commits de agentes
@@ -70,6 +70,7 @@ vuelve a ejecutarlo.
 | `5a63cf7` | implementador | HP07: interfaz cercana y clara (paleta OKLCH con contraste AA, iconos propios, tema oscuro, Inicio reorganizado) y PRODUCT.md | #44 |
 | `6ab82fc` | implementador | Corregir hallazgos del PR #44: hover del segmento activo, aria-busy, doble envío de sugerencias y más pares de contraste | #44 |
 | `7d7fd32` | implementador | Corregir «Ayer» y la navegación semanal en zonas muy adelantadas (sumarDias con partes locales) | #45 |
+| `154c2c5` | documentador | Entregables: cifras al día, diagrama final en SVG, CHANGELOG y archivo de commits de agentes | — |
 
 ## Commits de la persona
 

@@ -64,7 +64,7 @@ distingue. La convención y la bitácora de lo que cada agente propuso y se rech
 [`docs/trazas/HU21/`](trazas/HU21/).
 
 Este archivo lo genera `python scripts/commits_agentes.py` a partir del historial de git; para actualizarlo,
-vuelve a ejecutarlo.
+ejecútalo desde `main` y con el historial completo (no desde una rama ni desde un clon superficial).
 """
 
 
