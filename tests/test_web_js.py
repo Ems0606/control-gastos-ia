@@ -1,5 +1,6 @@
 """Pruebas de las funciones puras de la interfaz (web/utiles.js) ejecutadas con node."""
 import json
+import os
 import pathlib
 import shutil
 import subprocess
@@ -11,11 +12,12 @@ NODE = shutil.which("node")
 pytestmark = pytest.mark.skipif(NODE is None, reason="node no está instalado")
 
 
-def js(expresion):
+def js(expresion, tz=None):
     guion = (f"const vm=require('vm');const fs=require('fs');const ctx=vm.createContext({{}});"
              f"vm.runInContext(fs.readFileSync({json.dumps(str(WEB / 'utiles.js'))},'utf8')+';this.r='+{json.dumps(expresion)},ctx);"
              "console.log(JSON.stringify(ctx.r));")
-    salida = subprocess.run([NODE, "-e", guion], capture_output=True, text=True, timeout=30)
+    entorno = {**os.environ, "TZ": tz} if tz else None
+    salida = subprocess.run([NODE, "-e", guion], capture_output=True, text=True, timeout=30, env=entorno)
     assert salida.returncode == 0, salida.stderr
     return json.loads(salida.stdout)
 
@@ -44,3 +46,10 @@ def test_nombre_mes_y_dinero():
     assert js("nombreMes('2026-12')") == "diciembre 2026" and js("nombreMes('2027-01')") == "enero 2027"
     assert js("dec(850)") == "8.50" and js("dec(0)") == "0.00" and js("dec(null)") == "0.00" and js("dec(-1250)") == "-12.50"
     assert js("mesDe('2026-12-14')") == "2026-12"
+
+
+@pytest.mark.parametrize("zona", ["Pacific/Auckland", "Pacific/Kiritimati", "America/Panama", "America/Los_Angeles", "UTC"])
+def test_sumar_dias_no_depende_de_la_zona_horaria(zona):
+    # en zonas muy adelantadas (UTC+13/+14) pasar por UTC corría el día; «Ayer» y la navegación semanal fallaban
+    assert js("sumarDias('2026-12-15', -1)", zona) == "2026-12-14"
+    assert js("sumarDias('2026-12-31', 1)", zona) == "2027-01-01" and js("sumarDias('2026-03-01', -1)", zona) == "2026-02-28"
