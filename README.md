@@ -90,7 +90,7 @@ app/            backend FastAPI (routers/ y servicios/)
 web/            app web instalable (HTML, CSS y JavaScript sin dependencias)
 tests/          pruebas automatizadas
 docs/specs/     outcome, architecture, business-rules, api, data-model, acceptance-criteria, ai-log
-docs/           AI Development Log, trazabilidad, uso personal, guion de la presentación
+docs/           AI Development Log, trazabilidad, uso personal, capturas y diagramas
 herramientas/   servidor MCP de requisitos (solo lectura)
 scripts/        datos de demostración, trazabilidad y verificación de requisitos por MCP
 .github/        flujo de CI
