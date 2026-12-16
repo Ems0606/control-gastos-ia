@@ -9,7 +9,7 @@ Aplicación web de control de gastos personales con IA, desarrollada con agentes
 | --- | --- |
 | Pruebas | 423 automatizadas, cobertura 98 %, 75 de 75 criterios de aceptación con al menos una prueba que los cita ([trazabilidad](docs/trazabilidad.md)) |
 | Historias | 21 de usuario y 7 del proceso, todas cerradas con su PR ([issues](https://github.com/Ems0606/control-gastos-ia/issues?q=is%3Aissue)) |
-| Proceso | 18 Pull Requests con CI; los 17 de código y documentación pasaron por la revisión del rol Revisor antes del merge, y el de especificaciones lo aprobó la persona. La HU21 se desarrolló con el flujo multiagente local y deja sus trazas en `docs/trazas/HU21/` |
+| Proceso | 20 Pull Requests con CI (del #23 al #48); los 19 de código y documentación pasaron por la revisión del rol Revisor antes del merge, y el de especificaciones (#23) lo aprobó la persona. La HU21 se desarrolló con el flujo multiagente local y deja sus trazas en `docs/trazas/HU21/` |
 | IA en la app | Jev (decisiones tipadas con probabilidad) y Ollama local (filtros y redacción) |
 | MCP | Dos servidores de solo lectura: el de requisitos (`herramientas/mcp_requisitos.py`, lo lee el orquestador multiagente) y el de consultas de la app (`app/servicios/consultas_mcp.py`), por el que pasa el asistente |
 
@@ -80,6 +80,8 @@ python -m bandit -r app herramientas scripts -q
 python -m pytest -q --cov=app
 python scripts/trazabilidad.py
 ```
+
+La suite de pytest combina dos tipos de prueba. Las **pruebas unitarias** ejercitan funciones y módulos sueltos, sin servidor ni red (por ejemplo `tests/test_multiagentes.py`, `tests/test_precision.py`, `tests/test_ia_categorizacion.py` y `tests/test_mcp.py`). Las **pruebas de integración** llaman a la API con un cliente HTTP de prueba y una base temporal (por ejemplo `tests/test_movimientos.py` y `tests/test_auth.py`). Todas son automáticas y corren juntas en el CI.
 
 CI (GitHub Actions) corre ruff (estilo y errores sencillos), bandit (seguridad) y las pruebas en cada Pull Request; tras el merge a `main` genera el artefacto `paquete-control-gastos` (empaquetar no es desplegar).
 
