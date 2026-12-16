@@ -57,9 +57,10 @@ Cada commit se identifica por el prefijo de su mensaje:
 - `[agente:planificador]`, `[agente:implementador]`, `[agente:revisor]`, `[agente:documentador]`: el trabajo lo produjo
   un agente de IA (Claude Code o, en la HU21, un modelo local con Ollama); cada PR pasó por una revisión de código
   y por el CI antes del merge.
-- Sin prefijo: no son commits de trabajo de un agente ni escritos a mano por mí: son mi aprobación de las
-  especificaciones y los merges de cada Pull Request, que Claude Code ejecuta con mi cuenta de GitHub por la
-  aprobación que le delegué (CI en verde y revisión sin hallazgos importantes).
+- Sin prefijo: mi aprobación de las especificaciones y el commit que cierra cada Pull Request (el merge), que
+  Claude Code ejecuta con mi cuenta de GitHub por la aprobación que le delegué (CI en verde y revisión sin
+  hallazgos importantes). Ese commit reúne el contenido del PR, cuyo trabajo de agente está etiquetado en los
+  commits con prefijo de la propia rama.
 
 Todos los commits usan mi cuenta de GitHub; el prefijo, y no el autor del commit, es lo que los distingue.
 La convención y la bitácora de lo que cada agente propuso y se rechazó están en el

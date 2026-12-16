@@ -5,9 +5,10 @@ Cada commit se identifica por el prefijo de su mensaje:
 - `[agente:planificador]`, `[agente:implementador]`, `[agente:revisor]`, `[agente:documentador]`: el trabajo lo produjo
   un agente de IA (Claude Code o, en la HU21, un modelo local con Ollama); cada PR pasó por una revisión de código
   y por el CI antes del merge.
-- Sin prefijo: no son commits de trabajo de un agente ni escritos a mano por mí: son mi aprobación de las
-  especificaciones y los merges de cada Pull Request, que Claude Code ejecuta con mi cuenta de GitHub por la
-  aprobación que le delegué (CI en verde y revisión sin hallazgos importantes).
+- Sin prefijo: mi aprobación de las especificaciones y el commit que cierra cada Pull Request (el merge), que
+  Claude Code ejecuta con mi cuenta de GitHub por la aprobación que le delegué (CI en verde y revisión sin
+  hallazgos importantes). Ese commit reúne el contenido del PR, cuyo trabajo de agente está etiquetado en los
+  commits con prefijo de la propia rama.
 
 Todos los commits usan mi cuenta de GitHub; el prefijo, y no el autor del commit, es lo que los distingue.
 La convención y la bitácora de lo que cada agente propuso y se rechazó están en el
@@ -24,8 +25,8 @@ ejecútalo desde `main` y con el historial completo (no desde una rama ni desde 
 | planificador | 3 |
 | implementador | 27 |
 | revisor | 2 |
-| documentador | 12 |
-| **Total de agentes** | **44** |
+| documentador | 13 |
+| **Total de agentes** | **45** |
 | **Sin etiqueta (aprobación y merges)** | **21** |
 
 ## Commits de agentes
@@ -76,6 +77,7 @@ ejecútalo desde `main` y con el historial completo (no desde una rama ni desde 
 | `0904e76` | documentador | Corregir hallazgos del PR #46: flechas de IA desde los módulos correctos, nota de regeneración y fecha del CHANGELOG | #46 |
 | `fa88b54` | documentador | Quitar las notas de preparación de la presentación del repositorio (no son un entregable) | #47 |
 | `5f9c2ec` | documentador | Aclarar en el AI log que el guion de la presentación se quitó del repositorio | #47 |
+| `bbd3384` | documentador | Redacción en la voz de la autora y corrección de lo que atribuía a la persona aprobaciones y revisiones | — |
 
 ## Commits sin etiqueta (aprobación y merges)
 
