@@ -30,7 +30,7 @@ Versión 1.0. Cada criterio (AC) se convierte en al menos una prueba automatizad
 
 | ID | Historia | Criterios |
 | --- | --- | --- |
-| HP01 | Especificar antes de programar | Specs aprobadas por la persona antes de cada bloque de código. El requisito lo entrega una herramienta MCP de solo lectura. |
+| HP01 | Especificar antes de programar | Specs aprobadas por mí antes de implementar las historias. El requisito lo entrega una herramienta MCP de solo lectura. |
 | HP02 | Todo cambio pasa por PR con pruebas automáticas | El check de CI en verde antes del merge. |
 | HP03 | Bitácora de lo que la IA propuso, aceptó o rechazó | Cada intervención registrada en `docs/ai-development-log.md`. |
 | HP07 | Interfaz clara y cercana, con contexto de diseño documentado | `PRODUCT.md` describe usuarios, personalidad y principios; la paleta cumple contraste AA en tema claro y oscuro (prueba automática); el estado de un presupuesto se dice con texto y no solo con color. |

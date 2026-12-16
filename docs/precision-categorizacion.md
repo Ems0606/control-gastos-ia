@@ -1,6 +1,6 @@
 # Precisión de la categorización
 
-Medida el 2026-12-14 con **63 gastos sintéticos etiquetados a mano** (`tests/data/etiquetados.csv`) y la misma función que usa la app. Se generó con `python scripts/precision_categorizacion.py`.
+Medida el 2026-12-14 con **63 gastos sintéticos escritos y etiquetados por la IA** (`tests/data/etiquetados.csv`) y la misma función que usa la app. Se generó con `python scripts/precision_categorizacion.py`.
 
 «Asignado solo» significa que la app puso la categoría sin pedir revisión. Lo importante es la **precisión de lo asignado solo**: un gasto enviado a revisión no es un error, un gasto asignado mal y sin aviso sí lo es.
 

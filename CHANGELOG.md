@@ -1,6 +1,6 @@
 # Historial de cambios
 
-Cada cambio entró a `main` por un Pull Request con CI en verde y revisión. El detalle de cada uno (qué propuso la IA, qué se corrigió) está en el [AI Development Log](docs/ai-development-log.md); la lista de commits por rol está en [commits-agentes.md](docs/commits-agentes.md) y el historial completo, en `git log`.
+Cada cambio entró a `main` por un Pull Request con CI en verde y una revisión de código; Claude Code lo fusionó con mi cuenta por la aprobación que delegué (ver el README). El detalle de cada uno (qué propuso la IA, qué se corrigió) está en el [AI Development Log](docs/ai-development-log.md); la lista de commits por rol está en [commits-agentes.md](docs/commits-agentes.md) y el historial completo, en `git log`.
 
 | PR | Fecha de merge (UTC) | Cambio | Rama |
 | --- | --- | --- | --- |
@@ -24,5 +24,6 @@ Cada cambio entró a `main` por un Pull Request con CI en verde y revisión. El 
 | #46 | 2026-12-16 | Entregables: cifras al día, diagrama final en SVG y commits de agentes | `docs/entregables-final` |
 | #47 | 2026-12-16 | Quitar de la documentación material de preparación que no es un entregable | `docs/quitar-notas-presentacion` |
 | #48 | 2026-12-16 | Correcciones de la revisión de entregables: CHANGELOG, conteo de Pull Requests y pruebas unitarias | `docs/correcciones-entregables` |
+| #49 | 2026-12-16 | Redacción en mi voz y corrección de lo que atribuía a la persona aprobaciones y revisiones hechas por Claude Code | `docs/redaccion-autoria` |
 
-Los commits de trabajo de un agente llevan el prefijo `[agente:rol]`; los demás son decisiones o aprobaciones de la persona responsable.
+Los commits de trabajo de un agente llevan el prefijo `[agente:rol]`; los demás son mi aprobación de las especificaciones y los merges de cada PR, que Claude Code ejecuta con mi cuenta por delegación mía.

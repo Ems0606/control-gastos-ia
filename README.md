@@ -1,15 +1,15 @@
 # Control de gastos con IA
 
-Aplicación web de control de gastos personales con IA, desarrollada con agentes de IA en todo el ciclo de desarrollo y con revisión humana. Proyecto final de Tópicos Especiales II (UTP, 1GS-241).
+Aplicación web de control de gastos personales con IA. Es mi proyecto final de Tópicos Especiales II (UTP, 1GS-241): la desarrollé dirigiendo agentes de IA (Claude Code y modelos locales con Ollama) en todo el ciclo de desarrollo. Yo defino el alcance, los requisitos y la regla de aprobación; los agentes escriben el código, las pruebas y los documentos, y cada commit suyo lleva su etiqueta.
 
 **Pregunta guía:** ¿cómo usar IA para acelerar el ciclo completo de desarrollo de software sin sacrificar calidad?
-**Respuesta del proyecto:** la IA propone, las pruebas verifican y la persona aprueba. La IA decide solo donde conviene (entender una frase, clasificar un caso dudoso, ordenar alertas) y siempre con su salida validada; los números, las alertas y las consultas a la base de datos los calcula el código.
+**Respuesta del proyecto:** la IA propone, las pruebas verifican y yo fijo qué se acepta. La IA decide solo donde conviene (entender una frase, clasificar un caso dudoso, ordenar alertas) y siempre con su salida validada; los números, las alertas y las consultas a la base de datos los calcula el código.
 
 | | |
 | --- | --- |
 | Pruebas | 423 automatizadas, cobertura 98 %, 75 de 75 criterios de aceptación con al menos una prueba que los cita ([trazabilidad](docs/trazabilidad.md)) |
 | Historias | 21 de usuario y 7 del proceso, todas cerradas con su PR ([issues](https://github.com/Ems0606/control-gastos-ia/issues?q=is%3Aissue)) |
-| Proceso | 20 Pull Requests con CI (del #23 al #48); los 19 de código y documentación pasaron por la revisión del rol Revisor antes del merge, y el de especificaciones (#23) lo aprobó la persona. La HU21 se desarrolló con el flujo multiagente local y deja sus trazas en `docs/trazas/HU21/` |
+| Proceso | 21 Pull Requests con CI (del #23 al #49). Yo aprobé las especificaciones (#23) y el primer PR de código (#24); los demás los delegué en una regla (CI en verde y revisión sin hallazgos importantes) y Claude Code los fusionó con mi cuenta. Los 20 de código y documentación pasaron por una revisión de código de Claude Code (`/code-review`) antes del merge. La HU21 se desarrolló con el flujo multiagente local y deja sus trazas en `docs/trazas/HU21/` |
 | IA en la app | Jev (decisiones tipadas con probabilidad) y Ollama local (filtros y redacción) |
 | MCP | Dos servidores de solo lectura: el de requisitos (`herramientas/mcp_requisitos.py`, lo lee el orquestador multiagente) y el de consultas de la app (`app/servicios/consultas_mcp.py`), por el que pasa el asistente |
 
@@ -60,7 +60,7 @@ Las claves nunca se guardan en el repositorio. Todos los datos versionados son s
 
 ## Precisión de la categorización
 
-Medida con 63 gastos sintéticos etiquetados a mano y Jev real (`jev-1.14.0`), el 14 de diciembre de 2026 ([informe completo](docs/precision-categorizacion.md)):
+Medida con 63 gastos sintéticos (los escribió y etiquetó la IA) y Jev real (`jev-1.14.0`), el 14 de diciembre de 2026 ([informe completo](docs/precision-categorizacion.md)):
 
 | | Solo reglas | Reglas + Jev |
 | --- | --- | --- |
@@ -102,7 +102,7 @@ scripts/        datos de demostración, trazabilidad y verificación de requisit
 
 - [Outcome](docs/specs/outcome.md) · [Arquitectura (la enviada al profesor, la v1.0 y la final, con su comparación)](docs/specs/architecture.md) · [Reglas de negocio](docs/specs/business-rules.md)
 - [API](docs/specs/api.md) (la documentación interactiva Swagger está en `/docs` si arrancas el servidor con `DOCS_API=1`; por defecto está apagada) · [Modelo de datos](docs/specs/data-model.md) · [Historias y criterios](docs/specs/acceptance-criteria.md)
-- [AI Development Log](docs/ai-development-log.md) · [Trazabilidad](docs/trazabilidad.md) · [Historial de cambios](CHANGELOG.md) · [Commits de agentes y de la persona](docs/commits-agentes.md) · [Diagrama final](docs/diagrams/arquitectura_final.svg)
+- [AI Development Log](docs/ai-development-log.md) · [Trazabilidad](docs/trazabilidad.md) · [Historial de cambios](CHANGELOG.md) · [Quién hizo cada commit](docs/commits-agentes.md) · [Diagrama final](docs/diagrams/arquitectura_final.svg)
 
 ## Flujo multiagente (como en el Laboratorio 16)
 
@@ -115,8 +115,8 @@ python herramientas/multiagentes.py revisar HU21
 python herramientas/multiagentes.py documentar HU21
 ```
 
-Los agentes proponen y la persona decide: el orquestador solo escribe trazas, sus comandos de verificación son fijos y el Revisor recibe el resultado real de pytest, ruff y bandit.
+Los agentes proponen y yo fijo las reglas: el orquestador solo escribe trazas, sus comandos de verificación son fijos y el Revisor recibe el resultado real de pytest, ruff y bandit. En la HU21 delegué en Claude Code la decisión sobre cada salida (aceptarla, corregirla o rechazarla); la cabecera de cada `docs/trazas/HU21/*_decision_persona.md` lo indica.
 
 ## Cómo se desarrolló (resumen)
 
-Cuatro roles de agentes con traspasos por archivos y aprobación humana: **Planificador** (specs e historias), **Implementador** (código y pruebas por historia, en una rama), **Revisor** (revisa cada diff antes del merge) y **Documentador** (README y documentos). Las especificaciones se aprobaron antes de escribir código. Cada commit de trabajo de un agente lleva el prefijo `[agente:rol]`; los commits sin etiqueta son decisiones o aprobaciones de la persona responsable. El detalle de lo que la IA propuso, lo que se aceptó, lo que se corrigió y lo que el Revisor encontró está en el [AI Development Log](docs/ai-development-log.md).
+Cuatro roles de agentes con traspasos por archivos: **Planificador** (specs e historias), **Implementador** (código y pruebas por historia, en una rama), **Revisor** (una pasada de revisión de código por PR con `/code-review`) y **Documentador** (README y documentos). Los cuatro roles los ejecutó Claude Code; en la HU21 también corrieron como agentes locales con Ollama. Yo aprobé las especificaciones antes de implementar las historias y el primer PR de código (#24), y delegué los siguientes en la regla de CI en verde y revisión sin hallazgos importantes. Cada commit de trabajo de un agente lleva el prefijo `[agente:rol]`; los commits sin etiqueta son mi aprobación de las especificaciones y los merges de cada PR, que Claude Code ejecuta con mi cuenta por esa delegación. El detalle de lo que la IA propuso, lo que se aceptó, lo que se corrigió y lo que el Revisor encontró está en el [AI Development Log](docs/ai-development-log.md).

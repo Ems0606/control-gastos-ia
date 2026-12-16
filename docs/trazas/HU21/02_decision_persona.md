@@ -23,4 +23,4 @@ El Implementador local (`qwen2.5-coder:3b`) propuso un módulo, una prueba y un 
 - La lista de ocho columnas del encabezado.
 
 ### Conclusión
-Un modelo de 3 mil millones de parámetros sirve para un borrador, no para código que se pueda fusionar. El código se escribió siguiendo el plan aprobado, se probó con pytest y pasó por la revisión. Esto se anota en el AI Development Log como evidencia de que la persona decide.
+Un modelo de 3 mil millones de parámetros sirve para un borrador, no para código que se pueda fusionar. El código se escribió siguiendo el plan aprobado, se probó con pytest y pasó por la revisión. Esto se anota en el AI Development Log como evidencia del flujo: cada salida se guarda y solo entra lo que se verifica.

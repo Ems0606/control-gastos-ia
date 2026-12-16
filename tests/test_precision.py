@@ -67,7 +67,7 @@ def test_el_informe_incluye_resultados_y_limites():  # AC20.3
 
 def test_el_informe_publicado_corresponde_al_conjunto_actual():  # AC20.3
     informe = (RAIZ / "docs" / "precision-categorizacion.md").read_text(encoding="utf-8")
-    assert f"**{len(FILAS)} gastos sintéticos etiquetados a mano**" in informe
+    assert f"**{len(FILAS)} gastos sintéticos escritos y etiquetados por la IA**" in informe
     assert "Límites de esta medición" in informe and "Solo reglas" in informe and "Reglas + Jev (jev-" in informe
 
 

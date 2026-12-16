@@ -1,14 +1,16 @@
-# Commits de agentes y de la persona
+# Quién hizo cada commit
 
 Cada commit se identifica por el prefijo de su mensaje:
 
 - `[agente:planificador]`, `[agente:implementador]`, `[agente:revisor]`, `[agente:documentador]`: el trabajo lo produjo
-  un agente de IA y la persona lo revisó antes del merge.
-- Sin prefijo: decisión o aprobación de la persona responsable (aprobar las especificaciones y fusionar cada Pull
-  Request con el CI en verde y la revisión hecha).
+  un agente de IA (Claude Code o, en la HU21, un modelo local con Ollama); cada PR pasó por una revisión de código
+  y por el CI antes del merge.
+- Sin prefijo: no son commits de trabajo de un agente ni escritos a mano por mí: son mi aprobación de las
+  especificaciones y los merges de cada Pull Request, que Claude Code ejecuta con mi cuenta de GitHub por la
+  aprobación que le delegué (CI en verde y revisión sin hallazgos importantes).
 
-Todos los commits usan la cuenta de GitHub de la persona; el prefijo, y no el autor del commit, es lo que los
-distingue. La convención y la bitácora de lo que cada agente propuso y se rechazó están en el
+Todos los commits usan mi cuenta de GitHub; el prefijo, y no el autor del commit, es lo que los distingue.
+La convención y la bitácora de lo que cada agente propuso y se rechazó están en el
 [AI Development Log](ai-development-log.md). Las salidas reales de los agentes locales de la HU21 están en
 [`docs/trazas/HU21/`](trazas/HU21/).
 
@@ -22,9 +24,9 @@ ejecútalo desde `main` y con el historial completo (no desde una rama ni desde 
 | planificador | 3 |
 | implementador | 27 |
 | revisor | 2 |
-| documentador | 9 |
-| **Total de agentes** | **41** |
-| **Persona (sin prefijo)** | **18** |
+| documentador | 12 |
+| **Total de agentes** | **44** |
+| **Sin etiqueta (aprobación y merges)** | **21** |
 
 ## Commits de agentes
 
@@ -70,27 +72,33 @@ ejecútalo desde `main` y con el historial completo (no desde una rama ni desde 
 | `5a63cf7` | implementador | HP07: interfaz cercana y clara (paleta OKLCH con contraste AA, iconos propios, tema oscuro, Inicio reorganizado) y PRODUCT.md | #44 |
 | `6ab82fc` | implementador | Corregir hallazgos del PR #44: hover del segmento activo, aria-busy, doble envío de sugerencias y más pares de contraste | #44 |
 | `7d7fd32` | implementador | Corregir «Ayer» y la navegación semanal en zonas muy adelantadas (sumarDias con partes locales) | #45 |
-| `154c2c5` | documentador | Entregables: cifras al día, diagrama final en SVG, CHANGELOG y archivo de commits de agentes | — |
+| `154c2c5` | documentador | Entregables: cifras al día, diagrama final en SVG, CHANGELOG y archivo de commits de agentes | #46 |
+| `0904e76` | documentador | Corregir hallazgos del PR #46: flechas de IA desde los módulos correctos, nota de regeneración y fecha del CHANGELOG | #46 |
+| `fa88b54` | documentador | Quitar las notas de preparación de la presentación del repositorio (no son un entregable) | #47 |
+| `5f9c2ec` | documentador | Aclarar en el AI log que el guion de la presentación se quitó del repositorio | #47 |
 
-## Commits de la persona
+## Commits sin etiqueta (aprobación y merges)
 
 | Commit | Rol | Cambio | PR |
 | --- | --- | --- | --- |
-| `6dbeaa4` | persona | Aprobar especificaciones v1.0 | #23 |
-| `4fbb688` | persona | Especificaciones v1.0 (#23) | — |
-| `1294f10` | persona | HU01, HU02, HU17: usuarios, sesiones y cuentas (#24) | — |
-| `1e214c2` | persona | HU03-06, HU10, HU11: movimientos, transferencias, compartidos y reembolsos (#25) | — |
-| `953b953` | persona | HU07, HU08, HU09: importación segura y categorización con IA (#26) | — |
-| `5a80b53` | persona | HU12, HU13, HU14: presupuestos, panel y alertas (#27) | — |
-| `2f56b36` | persona | HU15, HU16, HU19: asistente, resumen con consejos y prioridad de alertas (#28) | — |
-| `d88b6fa` | persona | HU18: app web instalable para el celular (PWA) (#29) | — |
-| `0e59c17` | persona | Documentación final, trazabilidad y servidor MCP de requisitos (#30) | — |
-| `7ec6a81` | persona | Arquitectura: diagrama enviado como original, comparación y Swagger opt-in (#31) | — |
-| `15f819d` | persona | HP04: ruff y bandit en la revisión y en CI (#35) | — |
-| `0d0ed01` | persona | HU20: gastos etiquetados, precisión de la categorización y prueba real con Jev (#36) | — |
-| `fa74956` | persona | HP06: skills de los cuatro roles y orquestador multiagente local (#38) | — |
-| `de6a4fe` | persona | HP05: MCP dentro de la app y tool calling del asistente (#39) | — |
-| `0e351ab` | persona | HU21: exportar movimientos a CSV con el flujo multiagente local (#41) | — |
-| `fcdb710` | persona | Checklist final: cifras al día, CHANGELOG y spec ai-log (#42) | — |
-| `fd46040` | persona | HP07: interfaz cercana y clara con el skill de diseño impeccable (#44) | — |
-| `d778a86` | persona | Corregir sumarDias en zonas horarias adelantadas (#45) | — |
+| `6dbeaa4` | sin etiqueta | Aprobar especificaciones v1.0 | #23 |
+| `4fbb688` | sin etiqueta | Especificaciones v1.0 (#23) | — |
+| `1294f10` | sin etiqueta | HU01, HU02, HU17: usuarios, sesiones y cuentas (#24) | — |
+| `1e214c2` | sin etiqueta | HU03-06, HU10, HU11: movimientos, transferencias, compartidos y reembolsos (#25) | — |
+| `953b953` | sin etiqueta | HU07, HU08, HU09: importación segura y categorización con IA (#26) | — |
+| `5a80b53` | sin etiqueta | HU12, HU13, HU14: presupuestos, panel y alertas (#27) | — |
+| `2f56b36` | sin etiqueta | HU15, HU16, HU19: asistente, resumen con consejos y prioridad de alertas (#28) | — |
+| `d88b6fa` | sin etiqueta | HU18: app web instalable para el celular (PWA) (#29) | — |
+| `0e59c17` | sin etiqueta | Documentación final, trazabilidad y servidor MCP de requisitos (#30) | — |
+| `7ec6a81` | sin etiqueta | Arquitectura: diagrama enviado como original, comparación y Swagger opt-in (#31) | — |
+| `15f819d` | sin etiqueta | HP04: ruff y bandit en la revisión y en CI (#35) | — |
+| `0d0ed01` | sin etiqueta | HU20: gastos etiquetados, precisión de la categorización y prueba real con Jev (#36) | — |
+| `fa74956` | sin etiqueta | HP06: skills de los cuatro roles y orquestador multiagente local (#38) | — |
+| `de6a4fe` | sin etiqueta | HP05: MCP dentro de la app y tool calling del asistente (#39) | — |
+| `0e351ab` | sin etiqueta | HU21: exportar movimientos a CSV con el flujo multiagente local (#41) | — |
+| `fcdb710` | sin etiqueta | Checklist final: cifras al día, CHANGELOG y spec ai-log (#42) | — |
+| `fd46040` | sin etiqueta | HP07: interfaz cercana y clara con el skill de diseño impeccable (#44) | — |
+| `d778a86` | sin etiqueta | Corregir sumarDias en zonas horarias adelantadas (#45) | — |
+| `495c7ab` | sin etiqueta | Entregables: cifras al día, diagrama final en SVG y commits de agentes (#46) | — |
+| `e5e48ee` | sin etiqueta | Quitar las notas de preparación de la presentación del repositorio (#47) | — |
+| `2a8015b` | sin etiqueta | Correcciones de la revisión de entregables: CHANGELOG, conteo de PRs y pruebas unitarias (#48) | — |

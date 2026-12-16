@@ -1,7 +1,8 @@
-"""Genera docs/commits-agentes.md: qué commits hizo un agente de IA y cuáles son decisiones de la persona.
+"""Genera docs/commits-agentes.md: qué commits hizo un agente de IA y cuáles son aprobaciones o merges.
 
-La identificación sale del prefijo del mensaje ([agente:rol]); los commits sin prefijo son decisiones o aprobaciones
-de la persona responsable (merges y aprobaciones). Solo lee el historial de git; no modifica nada más que el archivo.
+La identificación sale del prefijo del mensaje ([agente:rol]); los commits sin prefijo son la aprobación de las
+especificaciones y los merges, que Claude Code ejecuta con la cuenta de la persona por delegación suya. Solo lee
+el historial de git; no modifica nada más que el archivo.
 
 Uso:  python scripts/commits_agentes.py
 """
@@ -21,7 +22,7 @@ PR = re.compile(r"\(#(\d+)\)\s*$")
 
 
 def rol_de(asunto: str):
-    """Devuelve (rol, resto del mensaje) si el commit es de un agente; None si es de la persona."""
+    """Devuelve (rol, resto del mensaje) si el commit es de un agente; None si no es de un agente."""
     m = PREFIJO.match(asunto)
     return (m.group(1), m.group(2)) if m else None
 
@@ -49,17 +50,19 @@ def tabla(filas) -> str:
     return "\n".join(cabecera + [f"| `{c}` | {r} | {a} | {pr} |" for c, r, a, pr in filas])
 
 
-ENCABEZADO = """# Commits de agentes y de la persona
+ENCABEZADO = """# Quién hizo cada commit
 
 Cada commit se identifica por el prefijo de su mensaje:
 
 - `[agente:planificador]`, `[agente:implementador]`, `[agente:revisor]`, `[agente:documentador]`: el trabajo lo produjo
-  un agente de IA y la persona lo revisó antes del merge.
-- Sin prefijo: decisión o aprobación de la persona responsable (aprobar las especificaciones y fusionar cada Pull
-  Request con el CI en verde y la revisión hecha).
+  un agente de IA (Claude Code o, en la HU21, un modelo local con Ollama); cada PR pasó por una revisión de código
+  y por el CI antes del merge.
+- Sin prefijo: no son commits de trabajo de un agente ni escritos a mano por mí: son mi aprobación de las
+  especificaciones y los merges de cada Pull Request, que Claude Code ejecuta con mi cuenta de GitHub por la
+  aprobación que le delegué (CI en verde y revisión sin hallazgos importantes).
 
-Todos los commits usan la cuenta de GitHub de la persona; el prefijo, y no el autor del commit, es lo que los
-distingue. La convención y la bitácora de lo que cada agente propuso y se rechazó están en el
+Todos los commits usan mi cuenta de GitHub; el prefijo, y no el autor del commit, es lo que los distingue.
+La convención y la bitácora de lo que cada agente propuso y se rechazó están en el
 [AI Development Log](ai-development-log.md). Las salidas reales de los agentes locales de la HU21 están en
 [`docs/trazas/HU21/`](trazas/HU21/).
 
@@ -78,7 +81,7 @@ def generar(commits, prs) -> str:
         if hallado:
             agentes.append((corto, hallado[0], hallado[1].replace("|", "/"), pr))
         else:
-            persona.append((corto, "persona", asunto.replace("|", "/"), pr))
+            persona.append((corto, "sin etiqueta", asunto.replace("|", "/"), pr))
     conteo = "\n".join(f"| {rol} | {sum(1 for f in agentes if f[1] == rol)} |" for rol in ROLES)
     return f"""{ENCABEZADO}
 ## Resumen
@@ -87,13 +90,13 @@ def generar(commits, prs) -> str:
 | --- | --- |
 {conteo}
 | **Total de agentes** | **{len(agentes)}** |
-| **Persona (sin prefijo)** | **{len(persona)}** |
+| **Sin etiqueta (aprobación y merges)** | **{len(persona)}** |
 
 ## Commits de agentes
 
 {tabla(agentes)}
 
-## Commits de la persona
+## Commits sin etiqueta (aprobación y merges)
 
 {tabla(persona)}
 """
