@@ -9,7 +9,7 @@ Aplicación web de control de gastos personales con IA. Es mi proyecto final de 
 | --- | --- |
 | Pruebas | 423 automatizadas, cobertura 98 %, 75 de 75 criterios de aceptación con al menos una prueba que los cita ([trazabilidad](docs/trazabilidad.md)) |
 | Historias | 21 de usuario y 7 del proceso, todas cerradas con su PR ([issues](https://github.com/Ems0606/control-gastos-ia/issues?q=is%3Aissue)) |
-| Proceso | 21 Pull Requests con CI (del #23 al #49). Yo aprobé las especificaciones (#23) y el primer PR de código (#24); los demás los delegué en una regla (CI en verde y revisión sin hallazgos importantes) y Claude Code los fusionó con mi cuenta. Los 20 de código y documentación pasaron por una revisión de código de Claude Code (`/code-review`) antes del merge. La HU21 se desarrolló con el flujo multiagente local y deja sus trazas en `docs/trazas/HU21/` |
+| Proceso | 22 Pull Requests con CI (del #23 al #50). Yo aprobé las especificaciones (#23) y el primer PR de código (#24); los demás los delegué en una regla (CI en verde y revisión sin hallazgos importantes) y Claude Code los fusionó con mi cuenta. Los 21 de código y documentación pasaron por una revisión de código de Claude Code (`/code-review`) antes del merge. La HU21 se desarrolló con el flujo multiagente local y deja sus trazas en `docs/trazas/HU21/` |
 | IA en la app | Jev (decisiones tipadas con probabilidad) y Ollama local (filtros y redacción) |
 | MCP | Dos servidores de solo lectura: el de requisitos (`herramientas/mcp_requisitos.py`, lo lee el orquestador multiagente) y el de consultas de la app (`app/servicios/consultas_mcp.py`), por el que pasa el asistente |
 

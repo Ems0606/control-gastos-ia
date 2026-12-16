@@ -24,6 +24,7 @@ Cada cambio entró a `main` por un Pull Request con CI en verde y una revisión 
 | #46 | 2026-12-16 | Entregables: cifras al día, diagrama final en SVG y commits de agentes | `docs/entregables-final` |
 | #47 | 2026-12-16 | Quitar de la documentación material de preparación que no es un entregable | `docs/quitar-notas-presentacion` |
 | #48 | 2026-12-16 | Correcciones de la revisión de entregables: CHANGELOG, conteo de Pull Requests y pruebas unitarias | `docs/correcciones-entregables` |
-| #49 | 2026-12-16 | Redacción en mi voz y corrección de lo que atribuía a la persona aprobaciones y revisiones hechas por Claude Code | `docs/redaccion-autoria` |
+| #49 | 2026-12-16 | Aclarar en la documentación quién hizo cada paso del proceso | `docs/redaccion-autoria` |
+| #50 | 2026-12-16 | Aclarar las descripciones del CHANGELOG y del AI log | `docs/aclarar-descripciones` |
 
 Los commits de trabajo de un agente llevan el prefijo `[agente:rol]`; los demás son mi aprobación de las especificaciones y los merges de cada PR, que Claude Code ejecuta con mi cuenta por delegación mía.

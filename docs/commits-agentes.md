@@ -25,9 +25,9 @@ ejecútalo desde `main` y con el historial completo (no desde una rama ni desde 
 | planificador | 3 |
 | implementador | 27 |
 | revisor | 2 |
-| documentador | 13 |
-| **Total de agentes** | **45** |
-| **Sin etiqueta (aprobación y merges)** | **21** |
+| documentador | 12 |
+| **Total de agentes** | **44** |
+| **Sin etiqueta (aprobación y merges)** | **22** |
 
 ## Commits de agentes
 
@@ -77,7 +77,6 @@ ejecútalo desde `main` y con el historial completo (no desde una rama ni desde 
 | `0904e76` | documentador | Corregir hallazgos del PR #46: flechas de IA desde los módulos correctos, nota de regeneración y fecha del CHANGELOG | #46 |
 | `fa88b54` | documentador | Quitar las notas de preparación de la presentación del repositorio (no son un entregable) | #47 |
 | `5f9c2ec` | documentador | Aclarar en el AI log que el guion de la presentación se quitó del repositorio | #47 |
-| `bbd3384` | documentador | Redacción en la voz de la autora y corrección de lo que atribuía a la persona aprobaciones y revisiones | — |
 
 ## Commits sin etiqueta (aprobación y merges)
 
@@ -104,3 +103,4 @@ ejecútalo desde `main` y con el historial completo (no desde una rama ni desde 
 | `495c7ab` | sin etiqueta | Entregables: cifras al día, diagrama final en SVG y commits de agentes (#46) | — |
 | `e5e48ee` | sin etiqueta | Quitar las notas de preparación de la presentación del repositorio (#47) | — |
 | `2a8015b` | sin etiqueta | Correcciones de la revisión de entregables: CHANGELOG, conteo de PRs y pruebas unitarias (#48) | — |
+| `017e5e3` | sin etiqueta | Redacción en mi voz y corrección de lo que atribuía a la persona aprobaciones y revisiones (#49) | — |
